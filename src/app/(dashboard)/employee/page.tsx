@@ -16,6 +16,7 @@ import { saveDailyUpdate } from "@/lib/dailyUpdates";
 import { triggerEmailNotification, triggerWhatsAppNotification } from "@/lib/notifications";
 import EmployeeAttendanceView from "./views/EmployeeAttendanceView";
 
+import { useWorkspace } from "@/context/WorkspaceContext";
 import CallHistory from "@/components/CallHistory";
 import MeetPanel from "@/components/MeetPanel";
 import IncomingCallListener from "@/components/IncomingCallListener";
@@ -188,7 +189,8 @@ export default function ZohoStyleEmployeeDashboard() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [totalSeconds, setTotalSeconds] = useState<number>(0);
   const [users, setUsers] = useState<any[]>([]);
-  const [activeView, setActiveView] = useState<ViewType>("dashboard");
+  const { activeModule: activeViewRaw, setActiveModule: changeView } = useWorkspace();
+  const activeView = activeViewRaw as ViewType;
 
   // activeView effects moved down below state declarations
 
@@ -233,22 +235,9 @@ export default function ZohoStyleEmployeeDashboard() {
   const month = calendarDate.getMonth();
 
   useEffect(() => {
-    const saved = localStorage.getItem("activeView") as ViewType | null;
-    const validViews: ViewType[] = [
-      "dashboard", "work-update", "attendance", "notifications",
-      "calendar", "holidays", "leave-history", "leave-request",
-      "profile", "help", "projects", "meet", "tasks", "team",
-      "reports", "settings", "payslips", "live-docs"
-    ];
-    if (saved && validViews.includes(saved)) {
-      setActiveView(saved);
-    }
+    // We rely on workspace context for active module now.
+    // The workspace context can restore from local storage if needed.
   }, []);
-
-  const changeView = (view: ViewType) => {
-    setActiveView(view);
-    localStorage.setItem("activeView", view);
-  };
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -607,300 +596,15 @@ export default function ZohoStyleEmployeeDashboard() {
 
   // ── ✅ NEW: open MeetChat overlay (called from dashboard card + navbar button)
   const openMeetChat = () => { window.open("/meet", "_blank"); };
-  const closeMeetChat = () => { setActiveView("dashboard"); setChatTargetUid(null); };
+  const closeMeetChat = () => { changeView("dashboard"); setChatTargetUid(null); };
 
   const openChatWith = (uid: string) => {
     window.open(`/meet?uid=${uid}`, "_blank");
   };
 
   return (
-    <div className="h-screen flex bg-white overflow-hidden">
-
-      {/* ── SIDEBAR ── */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-[#282B3E] text-white flex flex-col transform transition-all duration-300 ${sidebarCollapsed ? "lg:w-16 w-52 lg:opacity-100 lg:translate-x-0" : "w-52 lg:opacity-100 lg:translate-x-0"} ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
-        <div className={`h-[88px] px-4 flex items-center justify-between border-b border-white/10 ${sidebarCollapsed && !mobileMenuOpen ? "w-16 justify-center px-0" : "w-52"}`}>
-          {(!sidebarCollapsed || mobileMenuOpen) && (
-            <div className="flex items-center gap-2 ml-2">
-              <Image src="/logo.svg" alt="TGY CRM Logo" width={90} height={40} className="object-contain invert brightness-0" />
-            </div>
-          )}
-          <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} className="hidden lg:block p-2 hover:bg-white/10 rounded-lg transition text-white">
-            <svg className={`w-5 h-5 transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
-          </button>
-          <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden p-2 hover:bg-white/10 rounded-lg text-white">×</button>
-        </div>
-        <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {getSidebarItems(userData?.accountType === "LEAD" || userData?.role === "lead").map(([id, label, icon]) => (
-            <button key={id} onClick={() => { changeView(id); setMobileMenuOpen(false); }}
-              className={`w-full flex items-center ${sidebarCollapsed && !mobileMenuOpen ? "justify-center px-0 py-3.5" : "gap-3 px-4 py-3"} rounded-xl transition-all duration-150 relative group ${activeView === id ? "bg-white text-[#282B3E] font-bold" : "text-[#A0B2C6] hover:bg-white/10 hover:text-white font-medium"
-                }`}
-              title={(sidebarCollapsed && !mobileMenuOpen) ? label : undefined}
-            >
-              <span className={`${sidebarCollapsed && !mobileMenuOpen ? "text-xl drop-shadow-sm" : "text-[18px]"} shrink-0 transition-transform duration-150 ${activeView === id ? (sidebarCollapsed && !mobileMenuOpen ? "scale-110" : "scale-110") : (sidebarCollapsed && !mobileMenuOpen ? "group-hover:scale-110" : "group-hover:scale-105")}`}>{icon}</span>
-              {(!sidebarCollapsed || mobileMenuOpen) && <span className="text-[14px] truncate tracking-wide">{label}</span>}
-              {id === "notifications" && totalNotifications > 0 && (
-                (sidebarCollapsed && !mobileMenuOpen)
-                  ? <span className="absolute top-2 right-4 w-2 h-2 bg-rose-500 rounded-full shadow-sm animate-pulse" />
-                  : <span className="ml-auto bg-rose-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold shrink-0">{totalNotifications}</span>
-              )}
-              {(sidebarCollapsed && !mobileMenuOpen) && (
-                <div className="absolute left-full ml-3 px-3 py-1.5 bg-gray-900 text-white text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 shadow-xl">{label}</div>
-              )}
-            </button>
-          ))}
-        </nav>
-        {(!sidebarCollapsed || mobileMenuOpen) ? (
-          <button onClick={async () => { await signOut(auth); router.push("/login"); }} className="mx-4 mb-6 flex items-center justify-center gap-3 px-4 py-3.5 bg-[#31344A] rounded-xl hover:bg-[#3E425C] transition text-[15px] font-semibold text-white">
-            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-            <span>Logout</span>
-          </button>
-        ) : (
-          <button onClick={async () => { await signOut(auth); router.push("/login"); }} className="mx-2 mb-6 p-3.5 bg-[#31344A] rounded-xl hover:bg-[#3E425C] transition flex items-center justify-center text-white" title="Logout">
-            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-          </button>
-        )}
-      </aside>
-
-      {mobileMenuOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setMobileMenuOpen(false)} />}
-
-      {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-
-        {/* ── HEADER ── */}
-        <header className="min-h-[64px] h-auto lg:h-16 bg-white border-b border-gray-100 flex items-center justify-between px-2 lg:px-8 shrink-0 sticky top-0 z-40">
-          <div className="hidden lg:flex items-center justify-between w-full h-full">
-            <div className="flex items-center min-w-0 shrink-0">
-              <h1 className="text-lg font-bold capitalize flex items-center gap-2 whitespace-nowrap text-gray-900">
-                {getSidebarItems(!!userData?.isLead).find(([key]) => key === activeView)?.[2] ?? <LayoutGrid className="w-5 h-5" />}{" "}
-                <span>{getSidebarItems(!!userData?.isLead).find(([key]) => key === activeView)?.[1] ?? activeView.replace(/-/g, " ")}</span>
-              </h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="h-8 flex items-center gap-2 bg-[#F0F2F8] rounded-lg px-3 border border-[#E2E6F0] shadow-sm transition-all">
-                <div className="font-mono font-bold text-xs text-[#282B3E] flex items-center gap-1.5">
-                  <span className="opacity-70 text-sm">⏱</span><span className="tabular-nums">{formatTimer(totalSeconds)}</span>
-                </div>
-              </div>
-              <NavbarBreakStatus uid={user.uid} isCheckedIn={!!isCheckedIn} />
-              {isCheckedIn ? (
-                <button disabled={busy} onClick={doCheckOut} className="h-8 px-4 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-xs hover:scale-[1.02] active:scale-95 shadow-sm">Check Out</button>
-              ) : (
-                <button disabled={busy} onClick={doCheckIn} className="h-8 px-4 bg-[#282B3E] text-white border border-[#282B3E] rounded-lg hover:bg-[#3E425C] disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-xs hover:scale-[1.02] active:scale-95 shadow-sm">Check In</button>
-              )}
-              <button onClick={() => setShowCalendar(true)} className="p-2 hover:bg-gray-100 rounded-lg transition-all group relative text-slate-500 hover:text-slate-800" title="Calendar">
-                <Calendar className="w-5 h-5 group-hover:scale-110 transition-all duration-300" />
-                {todayBirthdayCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white shadow-sm animate-bounce">
-                    {todayBirthdayCount}
-                  </span>
-                )}
-              </button>
-
-              {/* Notification bell */}
-              <div className="relative" ref={notifDropdownRef}>
-                <button onClick={() => setShowNotifDropdown(prev => !prev)} className="relative p-2 hover:bg-gray-100 rounded-lg transition-all group text-slate-500 hover:text-slate-800" title="Notifications">
-                  <Bell className="w-5 h-5 group-hover:scale-110 transition-all duration-300" />
-                  {totalNotifications > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-5 text-center shadow-lg animate-pulse">{totalNotifications}</span>
-                  )}
-                </button>
-                {showNotifDropdown && (
-                  <div className="absolute top-full right-0 mt-2 w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 overflow-hidden" style={{ maxHeight: "80vh" }}>
-                    <UnifiedNotificationsView
-                      hideHeader={false}
-                      leaveNotifications={leaveRequests.filter(l => (l.status === "Approved" || l.status === "Rejected"))}
-                      markNotificationAsRead={markNotificationAsRead}
-                      queryNotifications={queryNotifications}
-                      markQueryNotificationAsRead={markQueryNotificationAsRead}
-                      chatNotifications={chatNotifications}
-                      markChatNotificationAsRead={markChatNotificationAsRead}
-                      announcements={announcements}
-                      dismissedAnnouncements={dismissedAnnouncements}
-                      markAnnouncementRead={markAnnouncementRead}
-                      markAllNotificationsRead={markAllNotificationsRead}
-                      onDeleteNotification={handleDeleteNotification}
-                      onClose={() => setShowNotifDropdown(false)}
-                      onGoToChat={(_chatId) => { openMeetChat(); setShowNotifDropdown(false); }}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* ✅ MeetChat button — opens overlay instead of window.open */}
-              <button
-                onClick={openMeetChat}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-all group text-slate-500 hover:text-slate-800"
-                title="Open MeetChat"
-              >
-                <Users className="w-5 h-5 group-hover:scale-110 transition-all duration-300" />
-              </button>
-
-              {/* User menu */}
-              <div className="relative">
-                <button onClick={() => setShowUserMenu(!showUserMenu)} className="flex items-center gap-1.5 p-1.5 hover:bg-gray-100 rounded-lg transition-all">
-                  <div className="w-8 h-8 rounded-full overflow-hidden shadow-lg">
-                    {profilePhoto ? <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" /> : (
-                      <div className="w-full h-full bg-linear-to-br from-blue-400 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-sm">{user.email?.[0]?.toUpperCase()}</div>
-                    )}
-                  </div>
-                  <svg className={`w-3.5 h-3.5 transition-transform ${showUserMenu ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                {showUserMenu && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)} />
-                    <div className="absolute right-0 mt-1 w-60 bg-white rounded-xl shadow-2xl border border-gray-200 z-100 overflow-hidden">
-                      <div className="p-3 border-b bg-linear-to-br from-gray-50 to-white">
-                        <div className="flex items-center gap-2.5 mb-1">
-                          <div className="w-8 h-8 rounded-full overflow-hidden shadow-lg">
-                            {profilePhoto ? <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" /> : (
-                              <div className="w-full h-full bg-linear-to-br from-blue-400 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-sm">{user.email?.[0]?.toUpperCase()}</div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-gray-900 truncate text-sm">{user.email?.split("@")[0]}</p>
-                            <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="py-1">
-                        <button onClick={() => { changeView("profile"); setShowUserMenu(false); }} className="w-full text-left px-3 py-2.5 text-gray-700 hover:bg-blue-50 flex items-center gap-2.5 group text-sm"><User className="w-4 h-4 group-hover:scale-110 transition-transform" /><span className="font-medium">Profile</span></button>
-                        <button onClick={() => { changeView("settings"); setShowUserMenu(false); }} className="w-full text-left px-3 py-2.5 text-gray-700 hover:bg-blue-50 flex items-center gap-2.5 group text-sm"><Settings className="w-4 h-4 group-hover:scale-110 transition-transform" /><span className="font-medium">Settings</span></button>
-                        <hr className="my-1 border-gray-200" />
-                        <button onClick={async () => { await signOut(auth); router.push("/login"); }} className="w-full text-left px-3 py-2.5 text-red-600 hover:bg-red-50 flex items-center gap-2.5 group text-sm"><LogOut className="w-4 h-4 group-hover:scale-110 transition-transform" /><span className="font-medium">Logout</span></button>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-
-
-          {/* Mobile header */}
-          <div className="lg:hidden w-full py-3 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <button onClick={() => setMobileMenuOpen(true)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-all" aria-label="Open menu">
-                  <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-                </button>
-                <h1 className="text-sm font-bold capitalize flex items-center gap-2 truncate max-w-36 text-gray-900">
-                  {getSidebarItems(!!userData?.isLead).find(([key]) => key === activeView)?.[2] ?? <LayoutGrid className="w-5 h-5" />}
-                  <span>{getSidebarItems(!!userData?.isLead).find(([key]) => key === activeView)?.[1] ?? activeView.replace(/-/g, " ")}</span>
-                </h1>
-              </div>
-              <div className="flex items-center gap-1">
-                <div className="relative" ref={mobileNotifDropdownRef}>
-                  <NavbarBreakStatus uid={user.uid} isCheckedIn={!!isCheckedIn} />
-                  <button onClick={() => setShowNotifDropdown(prev => !prev)} className="relative p-1.5 hover:bg-gray-100 rounded-lg transition-all" aria-label="Notifications">
-                    <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-                    {totalNotifications > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1 py-0.5 rounded-full min-w-[1.1rem] text-center animate-pulse">{totalNotifications}</span>
-                    )}
-                  </button>
-                  {showNotifDropdown && (
-                    <div className="absolute top-full right-0 mt-2 w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 overflow-hidden" style={{ maxHeight: "80vh" }}>
-                      <UnifiedNotificationsView
-                        hideHeader={false}
-                        leaveNotifications={leaveRequests.filter(l => (l.status === "Approved" || l.status === "Rejected"))}
-                        markNotificationAsRead={markNotificationAsRead}
-                        queryNotifications={queryNotifications}
-                        markQueryNotificationAsRead={markQueryNotificationAsRead}
-                        chatNotifications={chatNotifications}
-                        markChatNotificationAsRead={markChatNotificationAsRead}
-                        announcements={announcements}
-                        dismissedAnnouncements={dismissedAnnouncements}
-                        markAnnouncementRead={markAnnouncementRead}
-                        markAllNotificationsRead={markAllNotificationsRead}
-                        onDeleteNotification={handleDeleteNotification}
-                        onClose={() => setShowNotifDropdown(false)}
-                        onGoToChat={(_chatId) => { openMeetChat(); setShowNotifDropdown(false); }}
-                      />
-                    </div>
-                  )}
-                </div>
-                <button onClick={() => setShowUserMenu(!showUserMenu)} className="p-1 hover:bg-gray-100 rounded-lg transition-all" aria-label="User menu">
-                  <div className="w-7 h-7 rounded-full overflow-hidden shadow-md">
-                    {profilePhoto ? <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" /> : (
-                      <div className="w-full h-full bg-linear-to-br from-blue-400 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-xs">{user.email?.[0]?.toUpperCase()}</div>
-                    )}
-                  </div>
-                </button>
-              </div>
-            </div>
-            {showUserMenu && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)} />
-                <div className="absolute right-3 mt-1 w-56 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden">
-                  <div className="p-2.5 border-b bg-linear-to-br from-gray-50 to-white">
-                    <p className="font-semibold text-gray-900 truncate text-sm">{user.email?.split("@")[0]}</p>
-                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                  </div>
-                  <div className="py-1">
-                    <button onClick={() => { setActiveView("profile"); setShowUserMenu(false); }} className="w-full text-left px-3 py-2 text-gray-700 hover:bg-blue-50 flex items-center gap-2.5 text-sm"><User className="w-4 h-4" /><span>Profile</span></button>
-                    <button onClick={() => { setActiveView("settings"); setShowUserMenu(false); }} className="w-full text-left px-3 py-2 text-gray-700 hover:bg-blue-50 flex items-center gap-2.5 text-sm"><Settings className="w-4 h-4" /><span>Settings</span></button>
-                    <hr className="my-1 border-gray-200" />
-                    <button onClick={async () => { await signOut(auth); router.push("/login"); }} className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 flex items-center gap-2.5 text-sm"><LogOut className="w-4 h-4" /><span>Logout</span></button>
-                  </div>
-                </div>
-              </>
-            )}
-            <div className="flex items-center gap-1.5">
-              <div className="h-8 flex items-center gap-2 bg-amber-50 rounded-lg px-3 border border-amber-200 flex-1 min-w-0">
-                <span className="font-mono font-bold text-[11px] text-amber-700 whitespace-nowrap">⏱ {formatTimer(totalSeconds)}</span>
-              </div>
-              {isCheckedIn ? (
-                <button disabled={busy} onClick={doCheckOut} className="h-8 px-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[11px] whitespace-nowrap shadow-sm">Check Out</button>
-              ) : (
-                <button disabled={busy} onClick={doCheckIn} className="h-8 px-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[11px] whitespace-nowrap shadow-sm">Check In</button>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button onClick={() => setShowCalendar(true)} className="flex items-center gap-1 px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all text-xs font-semibold text-gray-700 border border-gray-200 relative">
-                <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                <span>Calendar</span>
-                {todayBirthdayCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white shadow-sm animate-bounce">
-                    {todayBirthdayCount}
-                  </span>
-                )}
-              </button>
-              {/* ✅ Mobile MeetChat button — opens overlay */}
-              <button
-                onClick={openMeetChat}
-                className="flex items-center gap-1 px-2.5 py-1 bg-[#e8512a] hover:bg-[#d4431f] rounded-lg transition-all text-xs font-medium text-white"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-                <span>Chat</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Mobile App Promo Banner */}
-        <div className="lg:hidden p-3.5 bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-950 border-b border-indigo-900 flex items-center justify-between shadow-md shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">📱</span>
-            <div>
-              <h4 className="text-xs font-bold text-white">Office Tracker PWA</h4>
-              <p className="text-[10px] text-indigo-200">Selfie & GPS check-in, AI standup, offline sync.</p>
-            </div>
-          </div>
-          <button
-            onClick={() => router.push("/mobile")}
-            className="py-1.5 px-3 bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white font-extrabold rounded-lg text-[10px] transition-all shadow-sm shrink-0 active:scale-95"
-          >
-            Open App
-          </button>
-        </div>
-
-        {/* ── CONTENT ── */}
-        <main className="flex-1 overflow-y-auto p-0 bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <div className="space-y-3">
+    <>
+      <div className="space-y-3 p-4">
             {activeView === "dashboard" && (
               <DashboardView
                 user={user}
@@ -972,8 +676,7 @@ export default function ZohoStyleEmployeeDashboard() {
             {activeView === "settings" && <SettingsView user={user} />}
             {activeView === "payslips" && <Payslips />}
           </div>
-        </main>
-      </div>
+
 
       {/* ── CALENDAR MODAL ── */}
       <CalendarModal
@@ -1027,7 +730,7 @@ export default function ZohoStyleEmployeeDashboard() {
       `}</style>
 
       <IncomingCallListener />
-    </div>
+    </>
   );
 }
 

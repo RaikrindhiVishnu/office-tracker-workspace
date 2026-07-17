@@ -15,6 +15,7 @@ import { db, auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/common/ProtectedRoute";
+import { useWorkspace } from "@/context/WorkspaceContext";
 
 import MonthlyReport        from "@/app/(dashboard)/admin/monthlyreport";
 import IncomingCallListener from "@/components/IncomingCallListener";
@@ -268,7 +269,8 @@ function HRDashboard() {
   }
 }, [user, loading, router]); // ✅ ALWAYS SAME
 
-  const [view,setView]            = useState<HRView>("dashboard");
+  const { activeModule: viewRaw, setActiveModule: setView } = useWorkspace();
+  const view = viewRaw as HRView;
   const [widgetDate, setWidgetDate] = useState(new Date());
   const [sidebarOpen,setSidebarOpen] = useState(false);
   const [todayPanel,setTodayPanel]= useState<EmployeeRow|null>(null);
@@ -559,146 +561,8 @@ function HRDashboard() {
   if(!user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex" style={{fontFamily:"'DM Sans','Nunito',system-ui,sans-serif"}}>
-
-      {/* ── SIDEBAR ── */}
-      {sidebarOpen&&<div className="fixed inset-0 bg-black/30 z-30 lg:hidden" onClick={()=>setSidebarOpen(false)}/>}
-
-      <aside className={`fixed inset-y-0 left-0 z-40 w-60 bg-white border-r border-gray-100 flex flex-col transition-transform duration-200 ${sidebarOpen?"translate-x-0":"-translate-x-full lg:translate-x-0"}`}>
-        {/* Logo */}
-        <div className="flex items-center gap-2.5 px-5 py-5 border-b border-gray-100">
-          <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          </div>
-          <div>
-            <p className="text-sm font-bold text-gray-900">HR Portal</p>
-            <p className="text-[10px] text-gray-400">Office Tracker</p>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto hide-scrollbar">
-          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-2">Main Menu</p>
-          {navItems.map(n=>(
-            <SideNavItem key={n.key} label={n.label} icon={n.icon} active={view===n.key} onClick={()=>{setView(n.key);setSidebarOpen(false);}} badge={n.badge}/>
-          ))}
-
-<div className="pt-4">
-  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-2">Quick Links</p>
-  <button onClick={()=>window.open("/admin/it-assets", "_blank")} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-all text-left">
-    <span className="text-base">🖥️</span><span>IT Assets</span>
-  </button>
-  <button onClick={()=>window.open("/admin/greetings", "_blank")} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-all text-left">
-  <span className="text-base">🎉</span><span>Greetings Hub</span>
-</button>
-  <button onClick={()=>window.open("/meet","_blank")} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-all text-left">
-    <span className="text-base">📹</span><span>Video Meet</span>
-  </button>
-  <button onClick={()=>window.open("/mobile", "_blank")} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-teal-600 hover:bg-teal-50 hover:text-teal-800 transition-all text-left">
-    <span className="text-base">📱</span><span>Mobile Companion</span>
-  </button>
-</div>
-        </nav>
-
-        {/* User */}
-        <div className="px-3 py-4 border-t border-gray-100">
-          <div className="flex items-center gap-3 px-2">
-            <Avatar name={userName} photo={(userData as any)?.profilePhoto} size="md"/>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-gray-900 truncate">{userName}</p>
-              <p className="text-[10px] text-gray-400 font-medium">HR Manager</p>
-            </div>
-            <button onClick={logout} title="Logout" className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* ── MAIN CONTENT ── */}
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-60">
-
-        {/* ── TOPBAR ── */}
-        <header className="bg-white border-b border-gray-100 px-4 sm:px-6 py-3 flex items-center gap-4 sticky top-0 z-20">
-          <button onClick={()=>setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-gray-50 rounded-xl transition">
-            <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-
-          <div className="flex-1 max-w-sm relative hidden sm:block">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" placeholder="Search anything..." className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-teal-400 focus:bg-white transition"/>
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            {/* HR Attendance Controls */}
-            {user && (
-              <div className="flex items-center gap-2 mr-2">
-                <div className="h-8 flex items-center gap-2 bg-teal-50 rounded-lg px-2 sm:px-3 border border-teal-200 shadow-sm transition-all shrink-0">
-                  <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
-                  <span className="text-[10px] sm:text-xs font-bold text-teal-700 font-mono tracking-wider">
-                    {formatTimer(totalSeconds)}
-                  </span>
-                </div>
-                <NavbarBreakStatus uid={user.uid} isCheckedIn={hrIsCheckedIn} />
-                {hrIsCheckedIn ? (
-                  <button disabled={busyAttendance} onClick={doCheckOut} className="h-8 px-2 sm:px-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[10px] sm:text-xs hover:scale-[1.02] active:scale-95 shadow-sm shrink-0">Check Out</button>
-                ) : (
-                  <button disabled={busyAttendance} onClick={doCheckIn} className="h-8 px-2 sm:px-4 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[10px] sm:text-xs hover:scale-[1.02] active:scale-95 shadow-sm shrink-0">Check In</button>
-                )}
-              </div>
-            )}
-            <span className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-600 font-semibold bg-emerald-50 px-3 py-1.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"/>Live
-            </span>
-            <NotificationBell
-              role="hr"
-              uid={user.uid}
-              accentColor="#0d9488"
-            />
-            <div className="relative">
-              <button onClick={()=>{
-                setProfileOpen(o=>!o);
-              }} className="focus:outline-none ml-2">
-                <Avatar name={userName} photo={(userData as any)?.profilePhoto} size="sm"/>
-              </button>
-              {profileOpen && (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl z-40 border border-gray-100 py-1">
-                    <button onClick={() => { setProfileOpen(false); setView("profile"); }} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                      Profile
-                    </button>
-                    <button onClick={logout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                      Logout
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </header>
-
-        {/* Mobile App Promo Banner */}
-        <div className="lg:hidden p-3.5 bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-950 border-b border-indigo-900 flex items-center justify-between shadow-md shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">📱</span>
-            <div>
-              <h4 className="text-xs font-bold text-white">Office Tracker PWA</h4>
-              <p className="text-[10px] text-indigo-200">HR approvals, live notifications, mobile chat.</p>
-            </div>
-          </div>
-          <button
-            onClick={() => router.push("/mobile")}
-            className="py-1.5 px-3 bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white font-extrabold rounded-lg text-[10px] transition-all shadow-sm shrink-0 active:scale-95"
-          >
-            Open App
-          </button>
-        </div>
-
-        {/* ── PAGE CONTENT ── */}
-        <main className="flex-1 px-4 sm:px-6 py-6 space-y-6 overflow-y-auto">
+    <>
+      <div className="px-4 sm:px-6 py-6 space-y-6">
 
           {view==="profile" && <EnhancedProfileView />}
 
@@ -1416,13 +1280,6 @@ function HRDashboard() {
               }
             </div>
           )}
-        </main>
-
-        {/* ── FOOTER ── */}
-        <footer className="border-t border-gray-100 bg-white px-6 py-3 flex items-center justify-between text-xs text-gray-400">
-          <span>© 2026 Office Tracker · HR Portal</span>
-          <span className="font-medium text-gray-500">{userName}</span>
-        </footer>
       </div>
 
       {todayPanel&&<EmployeeTodayPanel employee={todayPanel} adminUid="admin" onClose={()=>setTodayPanel(null)}/>}
@@ -1442,7 +1299,7 @@ function HRDashboard() {
           tr { page-break-inside: avoid; }
         }
       `}</style>
-    </div>
+    </>
   );
 }
 

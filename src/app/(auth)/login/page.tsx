@@ -18,6 +18,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getRoleRedirect } from "@/lib/roleRouting";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -73,12 +74,23 @@ export default function LoginPage() {
       const cred = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password.trim());
 
       setStep("Loading your profile...");
-      const userSnap = await getDocFromServer(doc(db, "users", cred.user.uid));
-      if (!userSnap.exists()) throw new Error(`PROFILE_NOT_FOUND_FOR_UID: ${cred.user.uid} (${cred.user.email})`);
+      const tokenResult = await cred.user.getIdTokenResult(true);
+      const isSuperAdmin = tokenResult.claims.superAdmin === true;
 
-      const userData = userSnap.data();
-      const role = (userData?.accountType || userData?.role || "").toString().trim().toUpperCase();
-      const department = (userData?.department || "").toString().trim().toUpperCase();
+      let role = "";
+      let department = "";
+      let userData = null;
+
+      if (isSuperAdmin) {
+        role = "SUPERADMIN";
+      } else {
+        const userSnap = await getDocFromServer(doc(db, "users", cred.user.uid));
+        if (!userSnap.exists()) throw new Error(`PROFILE_NOT_FOUND_FOR_UID: ${cred.user.uid} (${cred.user.email})`);
+
+        userData = userSnap.data();
+        role = (userData?.accountType || userData?.role || "").toString().trim().toUpperCase();
+        department = (userData?.department || "").toString().trim().toUpperCase();
+      }
 
       if (userData?.mustChangePassword === true) { router.replace("/change-password"); return; }
 
@@ -381,6 +393,10 @@ export default function LoginPage() {
                 }}>
                 ← Back to portals
               </button>
+              
+              <div style={{ marginTop: 20, textAlign: "center", fontSize: 13, color: "#64748B" }}>
+                Don't have an account? <Link href="/signup" style={{ color: "#163333", fontWeight: 700, textDecoration: "none" }}>Sign up your company</Link>
+              </div>
             </div>
           </div>
         )}

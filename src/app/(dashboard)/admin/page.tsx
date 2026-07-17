@@ -23,6 +23,7 @@ import { db, auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { exportMonthlyAttendance } from "@/lib/excel/exportMonthlyAttendance";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import ProjectManagement from "./ProjectManagement";
 import type { AttendanceType } from "@/types/attendance";
 import MeetView from "@/components/MeetView";
@@ -299,7 +300,8 @@ export default function AdminPage() {
     loadMonthlyAttendance();
   }, [monthKey]);
 
-  const [view, setView] = useState<View>("dashboard");
+  const { activeModule: viewRaw, setActiveModule: setView } = useWorkspace();
+  const view = viewRaw as View;
   const [rows, setRows] = useState<EmployeeRow[]>([]);
   const [users, setUsers] = useState<Employee[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -616,360 +618,8 @@ export default function AdminPage() {
 
   /* ================= UI ================= */
   return (
-    <div className="h-screen flex bg-linear-to-br from-slate-50 via-slate-100 to-slate-50 overflow-hidden">
-
-      {/* MOBILE MENU BUTTON */}
-      <button
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-[#606776] text-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
-        aria-label="Toggle menu"
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          {sidebarOpen ? (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-          )}
-        </svg>
-      </button>
-
-      {/* SIDEBAR OVERLAY */}
-      {sidebarOpen && (
-        <div onClick={() => setSidebarOpen(false)}
-          className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-30 transition-opacity" />
-      )}
-
-      {/* SIDEBAR */}
-      <aside
-        className={`${sidebarCollapsed ? "lg:w-20" : "lg:w-64"} w-64 bg-[#12334f] text-white fixed inset-y-0 z-40 transform transition-all duration-300 ease-out ${sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
-          } lg:translate-x-0 flex flex-col`}
-      >
-        {/* Logo */}
-        <div className="h-16 px-6 flex items-center justify-between border-b border-white/10 bg-[#12334f]">
-          {!sidebarCollapsed ? (
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#184199] flex items-center justify-center shadow-lg">
-                <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <div className="flex items-center gap-2 ml-4">
-                <Image src="/logo.svg" alt="TGY CRM Logo" width={90} height={70} className="object-contain" />
-              </div>
-            </div>
-          ) : (
-            <div className="w-10 h-10 rounded-xl bg-[#184199] flex items-center justify-center shadow-lg mx-auto">
-              <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-          )}
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="hidden lg:flex items-center justify-center w-8 h-8 hover:bg-white/10 rounded-lg transition-colors"
-            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <svg
-              className={`w-5 h-5 transition-transform duration-300 ${sidebarCollapsed ? "rotate-180" : ""}`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-2 space-y-0.5 custom-scrollbar">
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>}
-            label="Dashboard" active={view === "dashboard"}
-            onClick={() => { setView("dashboard"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5 text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}
-            label="AI Insights" active={view === "ai-insights"}
-            onClick={() => { setView("ai-insights"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>}
-            label="Employees" active={view === "employees"}
-            onClick={() => { setView("employees"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>}
-            label="Attendences" active={view === "monthlyReport"}
-            onClick={() => { setView("monthlyReport"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
-            label="Leave Requests" badge={pendingLeaves > 0 ? pendingLeaves : undefined}
-            active={view === "leaveReport"}
-            onClick={() => { setView("leaveReport"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>}
-            label="Approval Center" active={view === "approval-center"}
-            onClick={() => { setView("approval-center"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>}
-            label="Expenses" active={view === "expenses"}
-            onClick={() => { setView("expenses"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-            label="Shift Management" active={view === "shift-management"}
-            onClick={() => { setView("shift-management"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>}
-            label="Productivity Reports" active={view === "productivity"}
-            onClick={() => { setView("productivity"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-            label="Budget Tracking" active={view === "budget"}
-            onClick={() => { setView("budget"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>}
-            label="Project Management" active={view === "Project Management"}
-            onClick={() => { setView("Project Management"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>}
-            label="Gantt Chart" active={view === "gantt"}
-            onClick={() => { setView("gantt"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>}
-            label="Milestones" active={view === "milestones"}
-            onClick={() => { setView("milestones"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-            label="Project Costing" active={view === "costing"}
-            onClick={() => { setView("costing"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
-            label="Document OCR" active={view === "ocr"}
-            onClick={() => { setView("ocr"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
-            label="Appraisals" active={view === "appraisals"}
-            onClick={() => { setView("appraisals"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
-            label="Job Postings" active={view === "jobs"}
-            onClick={() => { setView("jobs"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
-            label="ATS Board" active={view === "recruitment"}
-            onClick={() => { setView("recruitment"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>}
-            label="Onboarding" active={view === "onboarding"}
-            onClick={() => { setView("onboarding"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6" /></svg>}
-            label="Offboarding" active={view === "offboarding"}
-            onClick={() => { setView("offboarding"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
-            label="Policies" active={view === "policies"}
-            onClick={() => { setView("policies"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>}
-            label="Feedback" active={view === "feedback"}
-            onClick={() => { setView("feedback"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>}
-            label="Time Sheets" active={view === "daily-sheet"}
-            onClick={() => { setView("daily-sheet"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>}
-            label="Announcements" active={view === "messages"}
-            onClick={() => { setView("messages"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-            label="Queries" badge={queryCount > 0 ? queryCount : undefined}
-            active={view === "queries"}
-            onClick={() => { setView("queries"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-3.866 0-7 1.79-7 4v4h14v-4c0-2.21-3.134-4-7-4zm0-2a3 3 0 110-6 3 3 0 010 6z" /></svg>}
-            label="Accounts" active={view === "accounts"}
-            onClick={() => { setView("accounts"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>}
-            label="IT Assets" active={view === "it-assets"}
-            onClick={() => { setView("it-assets"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>}
-            label="Departments" active={view === "departments"}
-            onClick={() => { setView("departments"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-          <NavItem
-            icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-            label="Regularization" active={view === "regularization"}
-            onClick={() => { setView("regularization"); setSidebarOpen(false); }} collapsed={sidebarCollapsed}
-          />
-
-
-
-        </nav>
-
-        {/* Logout */}
-        <button
-          onClick={handleLogout}
-          className="m-3 bg-gray-500 hover:bg-red-700 py-2 px-4 rounded-xl text-sm font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 group text-white"
-          title="Logout"
-        >
-          <svg className="w-5 h-5 group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          {!sidebarCollapsed && <span>Logout</span>}
-        </button>
-      </aside>
-
-      {/* MAIN CONTENT */}
-      <div className={`${sidebarCollapsed ? "lg:ml-20" : "lg:ml-64"} flex-1 flex flex-col h-screen transition-all duration-300 overflow-hidden`}>
-
-        {/* Top Bar */}
-        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20 shadow-sm h-16 flex items-center">
-          <div className="px-4 sm:px-6 lg:px-8 w-full">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 capitalize">
-                  {view === "breakMonitor"
-                    ? "Break Monitor"
-                    : view === "Project Management"
-                      ? "Project Management"
-                      : view === "daily-sheet"
-                        ? "Time Sheet"
-                        : view.replace(/([A-Z])/g, " $1").trim()}
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {new Date().toLocaleDateString("en-IN", {
-                    weekday: "long", day: "numeric", month: "long", year: "numeric",
-                  })}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-4 flex-wrap justify-end">
-                {/* Attendance Controls */}
-                <div className="flex items-center gap-2">
-                  <div className="h-8 flex items-center gap-2 bg-amber-50 rounded-lg px-2 sm:px-3 border border-amber-200 shadow-sm transition-all shrink-0">
-                    <div className="font-mono font-bold text-[10px] sm:text-xs text-amber-700 flex items-center gap-1">
-                      <span className="opacity-70 text-sm">⏱</span><span className="tabular-nums">{formatTimer(totalSeconds)}</span>
-                    </div>
-                  </div>
-                  <NavbarBreakStatus uid={user.uid} isCheckedIn={isCheckedIn} />
-                  {isCheckedIn ? (
-                    <button disabled={busyAttendance} onClick={doCheckOut} className="h-8 px-2 sm:px-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[10px] sm:text-xs hover:scale-[1.02] active:scale-95 shadow-sm shrink-0">Check Out</button>
-                  ) : (
-                    <button disabled={busyAttendance} onClick={doCheckIn} className="h-8 px-2 sm:px-4 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-bold text-[10px] sm:text-xs hover:scale-[1.02] active:scale-95 shadow-sm shrink-0">Check In</button>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-center shrink-0">
-                  <AdminNotificationBell />
-                </div>
-
-                <button
-                  onClick={() => window.open("/admin/greetings", "_blank")}
-                  className="p-1 rounded-sm hover:bg-slate-100 transition"
-                  title="Greetings Hub"
-                >
-                  <img src="https://cdn-icons-png.flaticon.com/128/3062/3062634.png" alt="Greetings" className="w-10 h-10 object-contain" />
-                </button>
-
-                <button onClick={() => setShowCalendar(true)} className="p-1 rounded-sm hover:bg-slate-100 transition">
-                  <img src="https://cdn-icons-png.flaticon.com/512/10691/10691802.png" alt="Calendar" className="w-8 h-8 object-contain" />
-                </button>
-
-                <button
-                  onClick={() => { window.open("/meet", "_blank"); setSidebarOpen(false); }}
-                  className="flex items-center justify-center w-8 h-8 rounded-xl font-semibold text-white bg-[#2380de] shadow-lg hover:shadow-xl transition-all duration-300 active:scale-[0.98] relative"
-                >
-                  <img src="https://cdn-icons-png.flaticon.com/128/8407/8407947.png" alt="Meet" className="w-5 h-5 object-contain" />
-                  {chatNotifications.length > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 shadow-sm animate-bounce">
-                      {chatNotifications.length > 9 ? "9+" : chatNotifications.length}
-                    </span>
-                  )}
-                </button>
-
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full overflow-hidden shadow-lg">
-                    {typeof userData?.profilePhoto === "string" && userData.profilePhoto ? (
-                      <Image
-                        src={userData.profilePhoto}
-                        alt="Admin"
-                        width={40}
-                        height={40}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[#193677] flex items-center justify-center text-white font-bold">
-                        {user.email?.[0]?.toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                  <div className="hidden sm:block">
-                    <p className="text-sm font-semibold text-slate-900">{user.email?.split("@")[0]}</p>
-                    <p className="text-xs text-slate-500">Administrator</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-
-
-        <main className={`flex-1 overflow-auto bg-slate-50 px-4 pb-4 pt-2 lg:px-8 lg:pb-8 lg:pt-4 space-y-4`}>
+    <>
+      <div className={`px-4 pb-4 pt-2 lg:px-8 lg:pb-8 lg:pt-4 space-y-4`}>
 
 
 
@@ -983,7 +633,7 @@ export default function AdminPage() {
               busy={busy}
               formatTime={formatTime}
               formatTotal={formatTotal}
-              setView={setView}
+              setView={(val: any) => setView(val as string)}
               setSelectedEmployee={setSelectedDashboardRow}
             />
           )}
@@ -991,7 +641,7 @@ export default function AdminPage() {
           {view === "profile" && selectedDashboardRow && (
             <EmployeeDetails
               selectedUser={selectedDashboardRow}
-              setView={setView}
+              setView={(val: any) => setView(val as string)}
               setSelectedUser={setSelectedDashboardRow}
             />
           )}
@@ -1100,7 +750,7 @@ export default function AdminPage() {
 
           {(view === "employees" || view === "profile") && (
             <EmployeesView
-              view={view} setView={setView} selectedEmployee={selectedEmployee}
+              view={view} setView={(val: any) => setView(val as string)} selectedEmployee={selectedEmployee}
               users={users} setSelectedUser={setSelectedEmployee} deleteUser={deleteUser}
               showAddUser={showAddUser} setShowAddUser={setShowAddUser} msg={msg}
               name={name} setName={setName} email={email} setEmail={setEmail}
@@ -1114,7 +764,7 @@ export default function AdminPage() {
           )}
 
           {view === "employeeDetails" && selectedEmployee && (
-            <EmployeeDetails selectedUser={selectedEmployee} setView={setView} setSelectedUser={setSelectedEmployee} />
+            <EmployeeDetails selectedUser={selectedEmployee} setView={(val: any) => setView(val as string)} setSelectedUser={setSelectedEmployee} />
           )}
 
           {view === "messages" && (
@@ -1215,31 +865,8 @@ export default function AdminPage() {
 
           {view === "invoices" && <InvoicesView />}
 
-        </main>
-
-        {view !== "Project Management" && (
-          <footer className="bg-white/80 backdrop-blur-md border-t border-slate-200 py-2 px-6 shrink-0">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-600">
-              <span className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                  <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                </svg>
-                techgyinnovations@gmail.com
-              </span>
-              <span>© 2026 Office Tracker. All rights reserved.</span>
-            </div>
-          </footer>
-        )}
-      </div>
-
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
-      `}</style>
-    </div>
+        </div>
+    </>
   );
 }
 

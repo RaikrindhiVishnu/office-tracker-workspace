@@ -1,382 +1,264 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { collection, query, onSnapshot, orderBy, limit } from "firebase/firestore";
-import { db, auth } from "@/lib/firebase";
+import { useState, useEffect } from "react";
+import { collection, query, onSnapshot, orderBy, updateDoc, doc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
-import type { CSSProperties, ReactNode } from "react";
-
-// ── SVG Icon Helper ───────────────────────────────────────────────────────────
-interface IcProps { p: string; s?: number; stroke?: string; }
-const Ic = ({ p, s = 16, stroke = "currentColor" }: IcProps) => (
-  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={stroke}
-    strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-    <path d={p} />
-  </svg>
-);
-
-const P: Record<string, string> = {
-  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  building: "M3 21h18M3 7l9-4 9 4M4 7v14M20 7v14M9 21V9h6v12",
-  users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
-  dollar: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
-  logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
-  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
-  x: "M18 6 6 18M6 6l12 12",
-  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
-  menu: "M3 12h18M3 6h18M3 18h18"
-};
+import { 
+  Building2, Users, DollarSign, Activity, Search, X, Shield, 
+  Settings, Bell, Key, Trash2, ArrowLeft,
+  Mail, Calendar, CheckSquare, FileText, Bookmark, MessageSquare, Briefcase, BarChart3, LogOut, LayoutGrid, CreditCard, Store, BrainCircuit, ActivitySquare, Grid3X3
+} from "lucide-react";
+import CommandCenter from "@/components/superadmin/CommandCenter";
+import PlatformHealth from "@/components/superadmin/PlatformHealth";
+import CompanyManagement from "@/components/superadmin/CompanyManagement";
+import AppStoreAnalytics from "@/components/superadmin/AppStoreAnalytics";
+import BillingCenter from "@/components/superadmin/BillingCenter";
+import SecurityCenter from "@/components/superadmin/SecurityCenter";
+import PlatformAnalytics from "@/components/superadmin/PlatformAnalytics";
+import AIControlCenter from "@/components/superadmin/AIControlCenter";
+import PlatformSettings from "@/components/superadmin/PlatformSettings";
+import AppLauncher from "@/components/superadmin/AppLauncher";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
+interface AppConfig { enabled: boolean; }
+interface PlanData {
+  id: string; name: string; billing: string; status: string;
+  seats: number; trialEndsAt: any; subscriptionEndsAt: any;
+}
+interface WorkspaceData {
+  status: string; maintenanceMode: boolean; allowLogin: boolean;
+}
 interface Company {
-  id: string; name: string; plan: string; status: string;
-  ownerEmail: string; employees: number; mrr: number;
-  createdAt: string; country: string; industry: string; lastActive: string;
-}
-interface User {
-  id: string; name: string; email: string; company: string;
-  role: string; status: string; joined: string; lastLogin: string;
-}
-interface AuditLogEntry {
-  id: string; action: string; target: string; actor: string; time: string; type: string;
-}
-interface CompanyForm {
-  name: string; email: string; password: string;
-  plan: string; industry: string; country: string;
+  id: string;
+  companyName: string;
+  ownerId: string;
+  createdAt: any;
+  plan?: PlanData;
+  workspace?: WorkspaceData;
+  apps?: Record<string, AppConfig>;
 }
 
-// ── Color config ──────────────────────────────────────────────────────────────
-const planColor: Record<string, string> = { free: "#64748b", pro: "#3b82f6", enterprise: "#f59e0b" };
-const statusC: Record<string, string> = { active: "#10b981", suspended: "#ef4444", resolved: "#10b981", open: "#f59e0b" };
-const auditC: Record<string, string> = { create: "#10b981", suspend: "#ef4444", upgrade: "#3b82f6", alert: "#8b5cf6" };
-const auditBg: Record<string, string> = { create: "#ecfdf5", suspend: "#fef2f2", upgrade: "#eff6ff", alert: "#f5f3ff" };
-const roleC: Record<string, string> = { admin: "#8b5cf6", manager: "#3b82f6", hr: "#ec4899", finance: "#f59e0b", employee: "#10b981" };
-
-// ── Shared UI ─────────────────────────────────────────────────────────────────
-const Badge = ({ label, color, bg }: { label: string; color: string; bg?: string }) => (
-  <span style={{
-    background: bg || color + "15",
-    color,
-  }} className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-current/20 whitespace-nowrap capitalize inline-block">
-    {label}
-  </span>
-);
-
-const Avatar = ({ name, size = 34, color = "#3b82f6" }: { name: string; size?: number; color?: string }) => (
-  <div style={{
-    width: size, height: size,
-    background: color + "20",
-    border: `1px solid ${color}40`,
-    fontSize: size * 0.38, color,
-  }} className="rounded-full flex items-center justify-center font-extrabold shrink-0">
-    {name?.[0]?.toUpperCase()}
-  </div>
-);
-
-const StatCard = ({ icon, label, value, sub, accent = "#3b82f6", trend, iconBg }: any) => (
-  <div className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 flex flex-col gap-2 shadow-sm">
-    <div className="flex items-center justify-between">
-      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{label}</span>
-      <div style={{ background: iconBg || accent + "12", color: accent }} className="w-8 h-8 rounded-lg flex items-center justify-center">
-        <Ic p={P[icon]} s={16} />
-      </div>
-    </div>
-    <div className="text-2xl font-extrabold text-slate-800 leading-none">{value}</div>
-    <div className="flex items-center justify-between">
-      {sub && <div className="text-[11px] text-slate-400">{sub}</div>}
-      {trend && <span className={`text-[10px] font-bold ${trend.startsWith("+") ? "text-emerald-500" : "text-rose-500"}`}>{trend}</span>}
-    </div>
-  </div>
-);
-
-function Modal({ title, subtitle, onClose, children }: any) {
-  return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
-      <div className="w-full max-w-[460px] bg-white rounded-2xl p-5 md:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-start mb-5">
-          <div>
-            <h3 className="text-slate-800 text-lg font-extrabold m-0">{title}</h3>
-            {subtitle && <p className="text-slate-400 text-xs mt-0.5 mb-0">{subtitle}</p>}
-          </div>
-          <button onClick={onClose} className="bg-slate-100 border-none text-slate-500 w-7 h-7 rounded-md cursor-pointer flex items-center justify-center hover:bg-slate-200 transition-colors">
-            <Ic p={P.x} s={14} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-const inpClass = "w-full px-3 py-2 bg-slate-50 border-[1.5px] border-slate-200 rounded-lg text-slate-800 text-[13px] box-border outline-none focus:border-blue-500 transition-colors";
-const selClass = `${inpClass} cursor-pointer`;
-
-/* ================= MAIN COMPONENT ================= */
 export default function SuperAdminPage() {
-  const { user } = useAuth();
+  const { isSuperAdmin, loading, logout, userData } = useAuth();
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showAppLauncher, setShowAppLauncher] = useState(false);
 
+  // Fetch Companies globally for the entire OS
   useEffect(() => {
-    if (!user) return;
-
-    const unsubCompanies = onSnapshot(query(collection(db, "companies"), orderBy("createdAt", "desc")), (snap) => {
-      setCompanies(snap.docs.map(d => ({ id: d.id, ...d.data() } as Company)));
+    if (!isSuperAdmin) return;
+    const q = query(collection(db, "companies"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(q, (snapshot) => {
+      setCompanies(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Company)));
     });
+    return () => unsub();
+  }, [isSuperAdmin]);
 
-    const unsubUsers = onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(100)), (snap) => {
-      setAllUsers(snap.docs.map(d => {
-        const data = d.data();
-        return {
-          id: d.id,
-          name: data.name || "Unknown",
-          email: data.email || "",
-          company: data.companyId || "N/A",
-          role: data.role || data.accountType || "employee",
-          status: data.status || "active",
-          joined: data.createdAt ? new Date(data.createdAt).toLocaleDateString() : "N/A",
-          lastLogin: data.lastLogin ? new Date(data.lastLogin).toLocaleTimeString() : "N/A"
-        } as User;
-      }));
-    });
+  if (loading) {
+    return <div className="h-screen w-full flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div></div>;
+  }
+  if (!isSuperAdmin) return null;
 
-    const unsubLogs = onSnapshot(query(collection(db, "audit_logs"), orderBy("time", "desc"), limit(50)), (snap) => {
-      setAuditLogs(snap.docs.map(d => ({ id: d.id, ...d.data() } as AuditLogEntry)));
-      setLoading(false);
-    });
-
-    return () => { unsubCompanies(); unsubUsers(); unsubLogs(); };
-  }, [user]);
-
-  if (loading) return null;
+  const mrr = companies.reduce((acc, c) => acc + (c.plan?.id === "professional" ? 149*20 : c.plan?.id === "business" ? 299*50 : 0), 0);
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50 overflow-hidden">
-      {/* Mobile Header */}
-      <div className="md:hidden flex items-center justify-between px-5 py-4 bg-slate-900 text-white shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center">
-            <Ic p={P.shield} s={16} />
+    <div className="h-screen w-full flex bg-slate-50 overflow-hidden font-sans text-slate-900">
+      
+      {/* ── Fixed Sidebar ── */}
+      <aside className="w-[280px] h-full bg-white border-r border-slate-200 flex flex-col shadow-sm z-20">
+        
+        <div className="h-16 flex items-center px-6 border-b border-slate-100 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold shadow-indigo-200 shadow-lg">OT</div>
+            <span className="font-black text-lg tracking-tight text-slate-900">OfficeTracker <span className="text-indigo-600">OS</span></span>
           </div>
-          <div className="font-extrabold text-[15px]">WorkSphere <span className="text-blue-500 text-[9px]">ROOT</span></div>
         </div>
-        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-white bg-transparent border-none">
-          <Ic p={mobileMenuOpen ? P.x : P.menu} s={24} />
-        </button>
-      </div>
 
-      {/* Sidebar */}
-      <div className={`${mobileMenuOpen ? "flex" : "hidden"} md:flex absolute md:relative z-40 w-full md:w-[250px] h-[calc(100vh-64px)] md:h-full bg-slate-900 text-white flex-col transition-transform top-[64px] md:top-0 left-0`}>
-        <div className="hidden md:flex h-16 items-center gap-2.5 px-5 border-b border-white/5 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center">
-            <Ic p={P.shield} s={16} />
+        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8 [&::-webkit-scrollbar]:hidden">
+          
+          <div>
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 px-3">Command Center</h4>
+            <div className="space-y-1">
+              <SidebarItem icon={<LayoutGrid size={18} />} label="Dashboard" id="dashboard" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Building2 size={18} />} label="Companies" id="companies" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Store size={18} />} label="App Store" id="appstore" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<CreditCard size={18} />} label="Billing & Plans" id="billing" active={activeTab} set={setActiveTab} />
+            </div>
           </div>
-          <div className="font-extrabold text-[15px]">WorkSphere <span className="text-blue-500 text-[9px]">ROOT</span></div>
+
+          <div>
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 px-3">Infrastructure</h4>
+            <div className="space-y-1">
+              <SidebarItem icon={<ActivitySquare size={18} />} label="Platform Health" id="health" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Shield size={18} />} label="Security Center" id="security" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<BarChart3 size={18} />} label="Analytics" id="analytics" active={activeTab} set={setActiveTab} />
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 px-3">Automation & AI</h4>
+            <div className="space-y-1">
+              <SidebarItem icon={<BrainCircuit size={18} />} label="AI Control Center" id="ai" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Settings size={18} />} label="Platform Settings" id="settings" active={activeTab} set={setActiveTab} />
+            </div>
+          </div>
+
         </div>
-        <div className="flex-1 p-3 md:p-4 flex flex-col gap-1 overflow-y-auto">
-          {[
-            { id: "overview", label: "Dashboard", icon: "grid" },
-            { id: "companies", label: "Tenants", icon: "building", badge: companies.length },
-            { id: "users", label: "Global Users", icon: "users", badge: allUsers.length },
-            { id: "audit", label: "Audit Trail", icon: "activity" },
-          ].map(m => (
-            <button key={m.id} onClick={() => { setActiveTab(m.id); setMobileMenuOpen(false); }} className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border-none cursor-pointer text-[13px] font-semibold transition-colors ${activeTab === m.id ? "bg-blue-500/15 text-blue-500" : "bg-transparent text-slate-400 hover:bg-white/5 hover:text-slate-300"}`}>
-              <Ic p={P[m.icon] || ""} s={14} />
-              <span className="flex-1 text-left">{m.label}</span>
-              {m.badge != null && <span className="text-[9px] opacity-80">{m.badge}</span>}
-            </button>
-          ))}
-        </div>
-        <div className="p-4 border-t border-white/5">
-          <button onClick={() => auth.signOut()} className="w-full flex items-center gap-2 text-rose-500 bg-transparent border-none cursor-pointer text-xs font-bold hover:text-rose-400 transition-colors">
-            <Ic p={P.logout} s={14} /> Sign Out
+
+        <div className="p-4 border-t border-slate-100">
+          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors text-sm font-bold">
+            <LogOut size={18} /> Sign Out
           </button>
         </div>
-      </div>
+      </aside>
 
-      {/* Content */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-        {activeTab === "overview" && <Overview companies={companies} allUsers={allUsers} auditLogs={auditLogs} onNav={setActiveTab} />}
-        {activeTab === "companies" && <CompaniesView companies={companies} />}
-        {activeTab === "users" && <UsersView users={allUsers} />}
-        {activeTab === "audit" && <AuditView logs={auditLogs} />}
+      {/* ── Main Content Area ── */}
+      <main className="flex-1 flex flex-col h-full overflow-hidden relative bg-slate-50">
+        
+        {/* Sticky Header */}
+        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-30">
+          <div className="flex-1 flex items-center">
+            <div className="relative w-96">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input type="text" placeholder="Search companies, users, or settings... (Cmd+K)" className="w-full h-9 pl-10 pr-4 bg-slate-100 border-transparent rounded-lg text-sm font-medium focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all placeholder-slate-400" />
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-[11px] font-black text-emerald-600 uppercase tracking-widest hidden md:block">All Systems Operational</span>
+            </div>
+            
+            {/* App Launcher */}
+            <div className="relative">
+              <button 
+                onClick={() => { setShowAppLauncher(true); setShowNotifications(false); setShowProfile(false); }}
+                className="relative text-slate-400 hover:text-indigo-600 transition-colors p-2 rounded-lg hover:bg-indigo-50"
+              >
+                <Grid3X3 size={20} />
+              </button>
+              
+              <AppLauncher isOpen={showAppLauncher} onClose={() => setShowAppLauncher(false)} />
+            </div>
+
+            {/* Notifications */}
+            <div className="relative">
+              <button 
+                onClick={() => { setShowNotifications(!showNotifications); setShowProfile(false); }}
+                className="relative text-slate-400 hover:text-indigo-600 transition-colors p-2 rounded-lg hover:bg-indigo-50"
+              >
+                <Bell size={20} />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 border-2 border-white rounded-full"></span>
+              </button>
+              
+              {showNotifications && (
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-top-4 overflow-hidden">
+                  <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="font-bold text-slate-900">Notifications</h3>
+                    <button className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Mark all read</button>
+                  </div>
+                  <div className="max-h-96 overflow-y-auto">
+                    {[1, 2, 3].map(i => (
+                      <div key={i} className="p-4 border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer flex gap-3">
+                        <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+                          <Bell size={14} className="text-indigo-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-slate-800 font-medium">New workspace created: <span className="font-bold">Acme Corp</span></p>
+                          <p className="text-xs text-slate-400 mt-1">{i * 5} mins ago</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-3 text-center border-t border-slate-100 bg-slate-50/50 hover:bg-slate-100 cursor-pointer text-xs font-bold text-slate-600 transition-colors">
+                    View All Notifications
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="h-6 w-px bg-slate-200"></div>
+            
+            {/* Profile Menu */}
+            <div className="relative">
+              <div 
+                className="flex items-center gap-3 cursor-pointer group p-1.5 rounded-xl hover:bg-slate-100 transition-colors"
+                onClick={() => { setShowProfile(!showProfile); setShowNotifications(false); }}
+              >
+                <div className="text-right hidden sm:block">
+                  <div className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{userData?.name || "Super Admin"}</div>
+                  <div className="text-[11px] font-bold text-indigo-500 tracking-wide uppercase">Platform Owner</div>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md transition-transform group-hover:scale-105">SA</div>
+              </div>
+
+              {showProfile && (
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-top-4 overflow-hidden p-2">
+                  <div className="p-3 mb-2 border-b border-slate-100">
+                    <p className="text-sm font-bold text-slate-900">{userData?.name || "Super Admin"}</p>
+                    <p className="text-xs text-slate-500">{userData?.email || "admin@officetracker.com"}</p>
+                  </div>
+                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                    <Settings size={16} /> Account Settings
+                  </button>
+                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                    <Shield size={16} /> Security & 2FA
+                  </button>
+                  <div className="h-px bg-slate-100 my-2"></div>
+                  <button 
+                    onClick={logout}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                  >
+                    <LogOut size={16} /> Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </header>
+
+        {/* Scrollable Canvas */}
+        <div className="flex-1 overflow-auto p-8 relative">
+          
+          {activeTab === "dashboard" && <CommandCenter companies={companies} mrr={mrr} />}
+          {activeTab === "health" && <PlatformHealth />}
+          
+          {activeTab === "companies" && <CompanyManagement companies={companies} />}
+          {activeTab === "appstore" && <AppStoreAnalytics companies={companies} />}
+          {activeTab === "billing" && <BillingCenter companies={companies} mrr={mrr} />}
+          
+          {activeTab === "analytics" && <PlatformAnalytics />}
+          {activeTab === "security" && <SecurityCenter />}
+          {activeTab === "ai" && <AIControlCenter />}
+          {activeTab === "settings" && <PlatformSettings />}
+        </div>
+
       </main>
     </div>
   );
 }
 
-// ── OVERVIEW ─────────────────────────────────────────────────────────────────
-function Overview({ companies, allUsers, auditLogs, onNav }: any) {
-  const mrr = companies.reduce((s: number, c: any) => s + (c.mrr || 0), 0);
+// ── Shared UI ─────────────────────────────────────────────────────────────────
+function SidebarItem({ icon, label, id, active, set }: any) {
+  const isActive = active === id;
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon="building" label="Total Tenants" value={companies.length} accent="#3b82f6" />
-        <StatCard icon="dollar" label="Monthly Rev" value={`₹${mrr.toLocaleString()}`} accent="#f59e0b" />
-        <StatCard icon="users" label="Global Users" value={allUsers.length} accent="#8b5cf6" />
-        <StatCard icon="activity" label="Avg Uptime" value="99.98%" accent="#10b981" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
-          <div className="flex justify-between items-center mb-4">
-            <span className="font-extrabold text-[14px]">Recent Tenants</span>
-            <button onClick={() => onNav("companies")} className="bg-transparent border-none text-blue-500 text-[11px] font-bold cursor-pointer hover:underline">View All</button>
-          </div>
-          {companies.slice(0, 5).map((c: any) => (
-            <div key={c.id} className="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
-              <Avatar name={c.name} size={32} />
-              <div className="flex-1">
-                <div className="font-bold text-[13px]">{c.name}</div>
-                <div className="text-[10px] text-slate-400">{c.plan} · {c.country}</div>
-              </div>
-              <div className="font-extrabold text-amber-500 text-xs">₹{(c.mrr || 0).toLocaleString()}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
-          <span className="font-extrabold text-[14px] block mb-4">Recent Platform Events</span>
-          {auditLogs.slice(0, 6).map((l: any) => (
-            <div key={l.id} className="flex gap-2.5 py-2 items-start">
-              <div style={{ background: auditC[l.type] || "#cbd5e1" }} className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" />
-              <div>
-                <div className="font-bold text-xs text-slate-800">{l.action}</div>
-                <div className="text-[10px] text-slate-400">Target: {l.target} · {l.time ? new Date(l.time).toLocaleTimeString() : "N/A"}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── COMPANIES VIEW ──────────────────────────────────────────────────────────
-function CompaniesView({ companies }: { companies: Company[] }) {
-  const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState<CompanyForm>({ name: "", email: "", password: "", plan: "free", industry: "IT Services", country: "India" });
-  const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState("");
-
-  const handleCreate = async () => {
-    try {
-      setLoading(true); setMsg("");
-      const token = await auth.currentUser?.getIdToken();
-      const res = await fetch("/api/create-company", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setMsg("✅ Tenant Provisioned Successfully!");
-      setTimeout(() => setShowCreate(false), 2000);
-    } catch (e: any) { setMsg(`❌ ${e.message}`); } finally { setLoading(false); }
-  };
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-        <div>
-          <h2 className="m-0 text-xl font-extrabold text-slate-800">Tenants</h2>
-          <p className="m-0 mt-0.5 text-slate-400 text-xs">Manage all business subscriptions</p>
-        </div>
-        <button onClick={() => setShowCreate(true)} className="bg-blue-500 text-white border-none rounded-lg px-4 py-2 font-bold text-[13px] cursor-pointer hover:bg-blue-600 transition-colors shrink-0">Provision New Tenant</button>
-      </div>
-
-      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
-        <table className="w-full border-collapse text-[13px] min-w-[600px]">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr>
-              {["Company", "Owner Email", "Plan", "MRR", "Status"].map(h => <th key={h} className="p-3 md:px-5 md:py-3 text-left text-[10px] text-slate-400 uppercase font-bold">{h}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {companies.map(c => (
-              <tr key={c.id} className="border-b border-slate-50 hover:bg-slate-50/50">
-                <td className="p-3 md:px-5 md:py-3.5 font-bold text-slate-800">{c.name}</td>
-                <td className="p-3 md:px-5 md:py-3.5 text-slate-500">{c.ownerEmail}</td>
-                <td className="p-3 md:px-5 md:py-3.5"><Badge label={c.plan} color={planColor[c.plan] || "#64748b"} /></td>
-                <td className="p-3 md:px-5 md:py-3.5 font-extrabold text-slate-800">₹{(c.mrr || 0).toLocaleString()}</td>
-                <td className="p-3 md:px-5 md:py-3.5"><Badge label={c.status} color={statusC[c.status] || "#64748b"} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {showCreate && (
-        <Modal title="Provision New Company" onClose={() => setShowCreate(false)}>
-          {msg && <div className={`p-3 rounded-lg text-xs font-semibold mb-4 ${msg.includes("✅") ? "bg-emerald-50 text-emerald-500" : "bg-rose-50 text-rose-500"}`}>{msg}</div>}
-          <div className="flex flex-col gap-3">
-            <div><label className="text-[11px] font-bold text-slate-500 mb-1 block">Company Name</label><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={inpClass} /></div>
-            <div><label className="text-[11px] font-bold text-slate-500 mb-1 block">Admin Email</label><input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inpClass} /></div>
-            <div><label className="text-[11px] font-bold text-slate-500 mb-1 block">Initial Password</label><input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} className={inpClass} /></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label className="text-[11px] font-bold text-slate-500 mb-1 block">Plan</label><select value={form.plan} onChange={e => setForm({ ...form, plan: e.target.value })} className={selClass}><option value="free">Free</option><option value="pro">Pro (₹999)</option><option value="enterprise">Enterprise (₹4999)</option></select></div>
-              <div><label className="text-[11px] font-bold text-slate-500 mb-1 block">Country</label><input value={form.country} onChange={e => setForm({ ...form, country: e.target.value })} className={inpClass} /></div>
-            </div>
-            <button onClick={handleCreate} disabled={loading} className={`mt-2 bg-blue-500 text-white border-none rounded-lg p-3 font-extrabold cursor-pointer hover:bg-blue-600 transition-colors ${loading ? "opacity-60" : ""}`}>{loading ? "Provisioning..." : "Initialize Tenant"}</button>
-          </div>
-        </Modal>
-      )}
-    </div>
-  );
-}
-
-// ── USERS VIEW ───────────────────────────────────────────────────────────────
-function UsersView({ users }: { users: User[] }) {
-  return (
-    <div className="flex flex-col gap-5">
-      <h2 className="m-0 text-xl font-extrabold text-slate-800">Global User Directory</h2>
-      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
-        <table className="w-full border-collapse text-[13px] min-w-[600px]">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr>{["User", "Company", "Role", "Joined"].map(h => <th key={h} className="p-3 md:px-5 md:py-3 text-left text-[10px] text-slate-400 uppercase font-bold">{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {users.map(u => (
-              <tr key={u.id} className="border-b border-slate-50 hover:bg-slate-50/50">
-                <td className="p-3 md:px-5 md:py-3">
-                  <div className="font-bold text-slate-800">{u.name}</div>
-                  <div className="text-[11px] text-slate-400">{u.email}</div>
-                </td>
-                <td className="p-3 md:px-5 md:py-3 text-slate-500">{u.company}</td>
-                <td className="p-3 md:px-5 md:py-3"><Badge label={u.role} color={roleC[u.role] || "#64748b"} /></td>
-                <td className="p-3 md:px-5 md:py-3 text-slate-400">{u.joined}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ── AUDIT VIEW ───────────────────────────────────────────────────────────────
-function AuditView({ logs }: { logs: AuditLogEntry[] }) {
-  return (
-    <div className="flex flex-col gap-5">
-      <h2 className="m-0 text-xl font-extrabold text-slate-800">Platform Audit Trail</h2>
-      <div className="flex flex-col gap-2">
-        {logs.map(l => (
-          <div key={l.id} className="bg-white border border-slate-200 rounded-xl p-3 md:px-4 md:py-3.5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 shadow-sm">
-            <div style={{ background: auditBg[l.type] || "#f1f5f9", color: auditC[l.type] || "#64748b" }} className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
-              <Ic p={P.activity} s={14} />
-            </div>
-            <div className="flex-1">
-              <div className="font-bold text-[13px] text-slate-800">{l.action}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Target: {l.target} · Actor: {l.actor}</div>
-            </div>
-            <div className="text-[11px] text-slate-400 shrink-0">{l.time ? new Date(l.time).toLocaleString() : "N/A"}</div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <button 
+      onClick={() => set(id)}
+      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all ${
+        isActive 
+          ? "bg-indigo-50 text-indigo-600" 
+          : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+      }`}
+    >
+      <span className={isActive ? "text-indigo-600" : "text-slate-400"}>{icon}</span>
+      {label}
+    </button>
   );
 }

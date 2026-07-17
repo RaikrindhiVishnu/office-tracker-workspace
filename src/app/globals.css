@@ -4,6 +4,8 @@
 @import "handsontable/dist/handsontable.full.min.css";
 
 /* ---------- GLOBAL COLOR & FONT LOCK ---------- */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f9fafb;
   /* neutral light gray */
@@ -18,6 +20,26 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+html.dark {
+  color-scheme: dark;
+  filter: invert(0.9) hue-rotate(180deg);
+}
+html.dark img, 
+html.dark video, 
+html.dark svg, 
+html.dark [style*="background-image"],
+html.dark .keep-dark {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Prevent triple inversion for media/svgs inside a keep-dark element */
+html.dark .keep-dark img,
+html.dark .keep-dark video,
+html.dark .keep-dark svg,
+html.dark .keep-dark [style*="background-image"] {
+  filter: none;
 }
 
 body {

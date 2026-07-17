@@ -21,7 +21,7 @@ export function getRoleRedirect(
   }
 
   // ✅ ADMIN ROUTES
-  if (r === "superadmin") return "/admin";
+  if (r === "superadmin") return "/superadmin";
   if (r === "admin" || r === "businessowner" || r === "business_owner") return "/admin";
   if (r === "hr") return "/hr";
 

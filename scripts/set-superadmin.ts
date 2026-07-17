@@ -2,6 +2,9 @@
 // Run: npx tsx scripts/set-superadmin.ts
 
 import * as admin from "firebase-admin";
+import * as dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -16,7 +19,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 const auth = admin.auth();
 
-const SUPER_ADMIN_EMAIL = "madhurikatnam@techgyinnovations.com";
+const SUPER_ADMIN_EMAIL = "vraikrindhi@gmail.com";
 
 async function setSuperAdmin() {
   console.log(`\n🔍 Looking up user: ${SUPER_ADMIN_EMAIL}`);

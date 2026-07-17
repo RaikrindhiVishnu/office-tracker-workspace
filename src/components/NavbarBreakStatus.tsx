@@ -14,6 +14,11 @@ interface Break {
   endTime?: Timestamp;
 }
 
+interface Session {
+  checkIn: Timestamp;
+  checkOut?: Timestamp;
+}
+
 // ── Helpers 
 const getTodayStr = () => {
   const d = new Date();
@@ -68,12 +73,11 @@ const breakMeta: Record<BreakType, { label: string; icon: React.ReactNode; pillB
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function NavbarBreakStatus({
   uid,
-  isCheckedIn,
 }: {
   uid: string;
-  isCheckedIn: boolean;
 }) {
   const [breaks, setBreaks] = useState<Break[]>([]);
+  const [sessions, setSessions] = useState<Session[]>([]);
   const [open, setOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -87,28 +91,56 @@ export default function NavbarBreakStatus({
   useEffect(() => {
     const unsub = onSnapshot(docRef, (snap) => {
       if (snap.exists()) {
-        setBreaks(snap.data().breaks ?? []);
+        const data = snap.data();
+        setBreaks(data.breaks ?? []);
+        setSessions(data.sessions ?? []);
       } else {
         setBreaks([]);
+        setSessions([]);
       }
     });
     return unsub;
   }, [uid]);
 
-  // ── Live break timer ──────────────────────────────────────────────────────
+  const isCheckedIn = sessions.length > 0 && !sessions[sessions.length - 1].checkOut;
+  const activeSession = isCheckedIn ? sessions[sessions.length - 1] : null;
+
+  // ── Live timer ──────────────────────────────────────────────────────
   const activeBreak = getActiveBreak(breaks);
+  const [workElapsed, setWorkElapsed] = useState(0);
 
   useEffect(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    if (!activeBreak) { setElapsed(0); return; }
     const tick = () => {
-      const start = activeBreak.startTime.toDate().getTime();
-      setElapsed(Math.floor((Date.now() - start) / 1000));
+      // Update break elapsed
+      if (activeBreak) {
+        const start = activeBreak.startTime.toDate().getTime();
+        setElapsed(Math.floor((Date.now() - start) / 1000));
+      } else {
+        setElapsed(0);
+      }
+      // Update work elapsed
+      if (isCheckedIn && activeSession) {
+        const totalPreviousMs = sessions.slice(0, -1).reduce((acc, sess) => {
+          const ci = sess.checkIn?.toDate().getTime() || 0;
+          const co = sess.checkOut?.toDate().getTime() || ci;
+          return acc + (co - ci);
+        }, 0);
+        const currentMs = Date.now() - activeSession.checkIn.toDate().getTime();
+        const totalBreakMs = breaks.reduce((acc, b) => {
+          const s = b.startTime.toDate().getTime();
+          const e = b.endTime ? b.endTime.toDate().getTime() : Date.now();
+          return acc + (e - s);
+        }, 0);
+        setWorkElapsed(Math.floor((totalPreviousMs + currentMs - totalBreakMs) / 1000));
+      } else {
+        setWorkElapsed(0);
+      }
     };
     tick();
     timerRef.current = setInterval(tick, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [activeBreak?.startTime]);
+  }, [activeBreak?.startTime, isCheckedIn, activeSession, sessions, breaks]);
 
   // ── Close on outside click ────────────────────────────────────────────────
   useEffect(() => {
@@ -122,6 +154,39 @@ export default function NavbarBreakStatus({
   }, []);
 
   // ── Actions ───────────────────────────────────────────────────────────────
+  const handleCheckIn = async () => {
+    setLoading(true);
+    try {
+      const newSession: Session = { checkIn: Timestamp.now() };
+      await updateDoc(docRef, { sessions: arrayUnion(newSession) }).catch(async (e) => {
+        // If doc doesn't exist, create it
+        const { setDoc } = await import("firebase/firestore");
+        await setDoc(docRef, { sessions: [newSession], breaks: [] });
+      });
+    } catch (e) {
+      console.error("Check-in error:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckOut = async () => {
+    if (!activeSession) return;
+    setLoading(true);
+    try {
+      const updated = [...sessions];
+      updated[updated.length - 1].checkOut = Timestamp.now();
+      await updateDoc(docRef, { sessions: updated });
+      if (activeBreak) {
+         await endBreak();
+      }
+    } catch (e) {
+      console.error("Check-out error:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const startBreak = useCallback(async (type: BreakType) => {
     if (!isCheckedIn || activeBreak) return;
     setLoading(true);
@@ -176,7 +241,7 @@ export default function NavbarBreakStatus({
         text: "text-[#282B3E]",
         dot: "bg-[#34C759] animate-pulse",
         label: "Working",
-        timer: null,
+        timer: formatHHMMSS(workElapsed),
       }
     : {
         bg: "bg-gray-50 border-gray-200",
@@ -293,6 +358,24 @@ export default function NavbarBreakStatus({
                 {loading && (
                   <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                 )}
+              </button>
+            )}
+
+            {!isCheckedIn ? (
+              <button
+                onClick={handleCheckIn}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 transition-all font-bold text-white mt-2"
+              >
+                Check In Now
+              </button>
+            ) : (
+              <button
+                onClick={handleCheckOut}
+                disabled={loading || !!activeBreak}
+                className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 transition-all font-bold text-white mt-2"
+              >
+                Check Out
               </button>
             )}
           </div>
