@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { 
   Building2, Users, DollarSign, Activity, Search, X, Shield, 
   Settings, Bell, Key, Trash2, ArrowLeft,
-  Mail, Calendar, CheckSquare, FileText, Bookmark, MessageSquare, Briefcase, BarChart3, LogOut, LayoutGrid, CreditCard, Store, BrainCircuit, ActivitySquare, Grid3X3
+  Mail, Calendar, CheckSquare, FileText, Bookmark, MessageSquare, Briefcase, BarChart3, LogOut, LayoutGrid, CreditCard, Store, BrainCircuit, ActivitySquare, Grid3X3, Star
 } from "lucide-react";
 import CommandCenter from "@/components/superadmin/CommandCenter";
 import PlatformHealth from "@/components/superadmin/PlatformHealth";
@@ -19,6 +19,8 @@ import PlatformAnalytics from "@/components/superadmin/PlatformAnalytics";
 import AIControlCenter from "@/components/superadmin/AIControlCenter";
 import PlatformSettings from "@/components/superadmin/PlatformSettings";
 import AppLauncher from "@/components/superadmin/AppLauncher";
+import InvitationsManager from "@/components/superadmin/InvitationsManager";
+import AppraisalReviewCenter from "@/components/superadmin/AppraisalReviewCenter";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface AppConfig { enabled: boolean; }
@@ -84,6 +86,8 @@ export default function SuperAdminPage() {
             <div className="space-y-1">
               <SidebarItem icon={<LayoutGrid size={18} />} label="Dashboard" id="dashboard" active={activeTab} set={setActiveTab} />
               <SidebarItem icon={<Building2 size={18} />} label="Companies" id="companies" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Mail size={18} />} label="Invitations" id="invitations" active={activeTab} set={setActiveTab} />
+              <SidebarItem icon={<Star size={18} />} label="Appraisals" id="appraisals" active={activeTab} set={setActiveTab} />
               <SidebarItem icon={<Store size={18} />} label="App Store" id="appstore" active={activeTab} set={setActiveTab} />
               <SidebarItem icon={<CreditCard size={18} />} label="Billing & Plans" id="billing" active={activeTab} set={setActiveTab} />
             </div>
@@ -225,20 +229,19 @@ export default function SuperAdminPage() {
         </header>
 
         {/* Scrollable Canvas */}
-        <div className="flex-1 overflow-auto p-8 relative">
-          
+        <main className="flex-1 relative z-10 overflow-y-auto flex flex-col p-8">
           {activeTab === "dashboard" && <CommandCenter companies={companies} mrr={mrr} />}
-          {activeTab === "health" && <PlatformHealth />}
-          
           {activeTab === "companies" && <CompanyManagement companies={companies} />}
+          {activeTab === "invitations" && <InvitationsManager companies={companies} />}
+          {activeTab === "appraisals" && <AppraisalReviewCenter />}
           {activeTab === "appstore" && <AppStoreAnalytics companies={companies} />}
           {activeTab === "billing" && <BillingCenter companies={companies} mrr={mrr} />}
-          
-          {activeTab === "analytics" && <PlatformAnalytics />}
+          {activeTab === "health" && <PlatformHealth />}
           {activeTab === "security" && <SecurityCenter />}
+          {activeTab === "analytics" && <PlatformAnalytics />}
           {activeTab === "ai" && <AIControlCenter />}
           {activeTab === "settings" && <PlatformSettings />}
-        </div>
+        </main>
 
       </main>
     </div>

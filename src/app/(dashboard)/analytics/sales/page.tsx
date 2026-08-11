@@ -10,7 +10,7 @@ import { db } from "@/lib/firebase";
 import {
   collection, addDoc, updateDoc, deleteDoc,
   doc, onSnapshot, serverTimestamp,
-  getDocs, Timestamp,
+  getDocs, Timestamp, query, where,
 } from "firebase/firestore";
 import NotificationBell from "@/components/NotificationBell";
 import {
@@ -153,16 +153,17 @@ const safeInitials = (name: string): string => {
 };
 
 // ─── EMPLOYEE LOADER ─────────────────────────────────────────────────────────
-function subscribeAllEmployees(cb: (employees: Employee[]) => void): () => void {
-  const normalise = (docId: string, data: Record<string, unknown>): Employee | null => {
+export function subscribeEmployees(companyId: string | undefined, cb: (items: Employee[]) => void) {
+  if (!companyId) return () => {};
+  const normalise = (id: string, data: Record<string, unknown>): Employee | null => {
     const name = safeName(data.name);
     if (!name) return null;
     const salary =
       (typeof data.salary     === "number" ? data.salary     : 0) ||
       (typeof data.baseSalary === "number" ? data.baseSalary : 0);
     return {
-      id:          docId,
-      uid:         docId,
+      id:          id,
+      uid:         id,
       name,
       email:       typeof data.email        === "string" ? data.email        : undefined,
       department:  typeof data.department   === "string" ? data.department   : undefined,
@@ -180,7 +181,7 @@ function subscribeAllEmployees(cb: (employees: Employee[]) => void): () => void 
 
   const fallback = async () => {
     try {
-      const snap = await getDocs(collection(db, "users"));
+      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", companyId)));
       const out = snap.docs
         .map(d => normalise(d.id, d.data() as Record<string, unknown>))
         .filter((e): e is Employee => e !== null);
@@ -193,14 +194,14 @@ function subscribeAllEmployees(cb: (employees: Employee[]) => void): () => void 
 
   try {
     const unsub = onSnapshot(
-      collection(db, "users"),
-      (snap) => {
+      query(collection(db, "users"), where("companyId", "==", companyId)),
+      (snap: any) => {
         const out = snap.docs
-          .map(d => normalise(d.id, d.data() as Record<string, unknown>))
-          .filter((e): e is Employee => e !== null);
+          .map((d: any) => normalise(d.id, d.data() as Record<string, unknown>))
+          .filter((e: any): e is Employee => e !== null);
         cb(sortByName(out));
       },
-      (err) => {
+      (err: any) => {
         console.error("[SalesDashboard] onSnapshot error, falling back:", err);
         fallback();
       }
@@ -456,8 +457,7 @@ const btnI = (c: "blue" | "red"): React.CSSProperties => ({ padding: "4px 9px", 
 // ══════════════════════════════════════════════════════════════════════════════
 export default function SalesDashboard() {
   const { user, userData } = useAuth();
-
-  const [tab,          setTab]          = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("overview");
   const [sales,        setSales]        = useState<Sale[]>([]);
   const [leads,        setLeads]        = useState<Lead[]>([]);
   const [clients,      setClients]      = useState<Client[]>([]);
@@ -515,7 +515,7 @@ unsubs.push(sub<Client>("clients", setClients));
 unsubs.push(sub<Payment>("payments", setPayments));
 unsubs.push(sub<CollabNote>("collab_notes", setCollabNotes));
 
-    const empUnsub = subscribeAllEmployees(data => {
+    const empUnsub = subscribeEmployees(userData?.companyId, data => {
       setEmployees(data);
       setEmpLoading(false);
     });
@@ -523,9 +523,10 @@ unsubs.push(sub<CollabNote>("collab_notes", setCollabNotes));
 
     (async () => {
       try {
+        if (!userData?.companyId) return;
         const [expSnap, usersSnap] = await Promise.all([
           getDocs(collection(db, "expenses")),
-          getDocs(collection(db, "users")),
+          getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId))),
         ]);
         setFinanceTotal(expSnap.docs.reduce((a, d) => a + (Number((d.data() as Record<string, unknown>).amount) || 0), 0));
         setPayrollTotal(usersSnap.docs.reduce((a, d) => {

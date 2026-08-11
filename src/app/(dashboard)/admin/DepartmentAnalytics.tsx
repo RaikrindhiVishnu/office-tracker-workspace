@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from "recharts";
 import type { Employee } from "@/types/Employee";
 import type { DailyTask } from "@/types/dailyTask";
+import { useAuth } from "@/context/AuthContext";
 
 const COLORS = ["#10B981", "#3B82F6", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6"];
 
@@ -21,6 +22,7 @@ const HEADING_COLORS = [
 ];
 
 export default function DepartmentAnalytics() {
+  const { user } = useAuth();
   const [users, setUsers] = useState<Employee[]>([]);
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,8 +46,9 @@ export default function DepartmentAnalytics() {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        if (!user?.companyId) return;
         const [usersSnap, tasksSnap, depsSnap] = await Promise.all([
-          getDocs(collection(db, "users")),
+          getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId))),
           getDocs(collection(db, "dailyTasks")),
           getDocs(collection(db, "departments"))
         ]);

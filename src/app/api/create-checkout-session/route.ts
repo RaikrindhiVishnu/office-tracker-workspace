@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 
 // Initialize Stripe conditionally to prevent crashes if env var is missing
 const stripe = process.env.STRIPE_SECRET_KEY 
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-01-27.acacia' })
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2026-06-24.dahlia' as any })
   : null;
 
 export async function POST(req: Request) {

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 import {
-  collection, getDocs, doc, getDoc, setDoc, serverTimestamp,
+  collection, getDocs, doc, getDoc, setDoc, serverTimestamp, query, where,
 } from "firebase/firestore";
 import SalaryStructure from "./SalaryStructure";
 import PayslipHistory  from "./PayslipHistory";
@@ -24,6 +25,7 @@ function daysInMonth(month: number, year: number): number {
 }
 
 export default function PayrollGenerator() {
+  const { user } = useAuth();
   const today = new Date();
 
   const [currentView, setCurrentView]       = useState<View>("payroll");
@@ -43,7 +45,8 @@ export default function PayrollGenerator() {
   useEffect(() => { loadEmployees(); }, [monthKey]);
 
   const loadEmployees = async () => {
-    const snap = await getDocs(collection(db, "users"));
+    if (!user?.companyId) return;
+    const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
     const list: Employee[] = [];
     for (const docSnap of snap.docs) {
       const uid  = docSnap.id;

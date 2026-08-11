@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import { 
   Building2, Search, Filter, MoreVertical, ShieldAlert, Activity, CheckCircle2, 
-  XCircle, Cloud, ArrowDownToLine, Users, Play, Clock, Zap
+  XCircle, Cloud, ArrowDownToLine, Users, Play, Clock, Zap, Trash2
 } from "lucide-react";
+import { doc, deleteDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 import TenantDetailView from "./TenantDetailView";
 
@@ -24,6 +26,18 @@ export default function CompanyManagement({ companies }: { companies: any[] }) {
     const liveCompanyData = companies.find(c => c.id === selectedCompany.id) || selectedCompany;
     return <TenantDetailView company={liveCompanyData} onBack={() => setSelectedCompany(null)} />;
   }
+
+  const handleDelete = async (id: string) => {
+    if (confirm("Are you sure you want to delete this company? This action cannot be undone and deletes the company record.")) {
+      try {
+        await deleteDoc(doc(db, "companies", id));
+        // Note: Real-time listener in superadmin page will automatically update the list.
+      } catch (err) {
+        console.error("Failed to delete company:", err);
+        alert("Failed to delete company.");
+      }
+    }
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-12 relative">
@@ -164,9 +178,21 @@ export default function CompanyManagement({ companies }: { companies: any[] }) {
                       {status === 'suspended' && <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-[10px] font-black uppercase tracking-wider border border-rose-100"><ShieldAlert size={12}/> Suspended</span>}
                     </td>
                     <td className="p-4 pr-6 text-right">
-                      <button className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors">
-                        <MoreVertical size={20} />
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); setSelectedCompany(company); }}
+                          className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors"
+                        >
+                          <MoreVertical size={16} />
+                        </button>
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); handleDelete(company.id); }}
+                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                          title="Delete Company"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

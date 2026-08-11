@@ -1,25 +1,28 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { collection, query, onSnapshot } from "firebase/firestore";
+import { collection, query, onSnapshot, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import SectionLoader from "@/components/common/SectionLoader";
+import { useAuth } from "@/context/AuthContext";
 
 export default function EmployeeDirectoryView() {
+  const { userData } = useAuth();
   const [employees, setEmployees] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
 
   useEffect(() => {
-    const q = query(collection(db, "users"));
+    if (!userData?.companyId) return;
+    const q = query(collection(db, "users"), where("companyId", "==", userData.companyId));
     const unsub = onSnapshot(q, snap => {
       const usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       setEmployees(usersList);
       setLoading(false);
     });
     return () => unsub();
-  }, []);
+  }, [userData?.companyId]);
 
   const departments = useMemo(() => {
     const deps = new Set(employees.map(e => e.department).filter(Boolean));

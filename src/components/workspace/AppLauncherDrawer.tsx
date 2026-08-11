@@ -7,10 +7,12 @@ import {
   Shield, TrendingUp, Briefcase, UserCheck, Headphones, CreditCard, Lock
 } from "lucide-react";
 import { useWorkspace, GlobalAppId } from "@/context/WorkspaceContext";
+import { useRouter } from "next/navigation";
 
 export default function AppLauncherDrawer() {
   const { isAppLauncherOpen, setAppLauncherOpen, setActiveApp, companyData, setUpgradeModalOpen } = useWorkspace();
   const [search, setSearch] = useState("");
+  const router = useRouter();
 
   if (!isAppLauncherOpen) return null;
 
@@ -42,6 +44,12 @@ export default function AppLauncherDrawer() {
   const filteredEnterprise = enterpriseApps.filter(app => app.name.toLowerCase().includes(search.toLowerCase()));
 
   const handleAppClick = (appId: string, isEnterprise: boolean = false, dbKey?: string) => {
+    if (appId === "chat") {
+      router.push("/meet");
+      setAppLauncherOpen(false);
+      return;
+    }
+    
     if (isEnterprise && dbKey) {
       const hasAccess = companyData?.apps?.[dbKey]?.enabled === true;
       if (!hasAccess) {

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, query, orderBy, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
 interface OnboardingTask {
   id: string;
@@ -23,6 +24,7 @@ interface LifecycleRecord {
 }
 
 export default function EmployeeLifecycle() {
+  const { userData } = useAuth();
   const [tab, setTab] = useState<"onboarding" | "probation" | "offboarding">("onboarding");
   const [records, setRecords] = useState<LifecycleRecord[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -33,12 +35,13 @@ export default function EmployeeLifecycle() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const unsub = onSnapshot(query(collection(db, "lifecycleRecords"), orderBy("createdAt", "desc")), snap => {
+    if (!userData?.companyId) return;
+    const unsub = onSnapshot(query(collection(db, "lifecycleRecords"), where("companyId", "==", userData.companyId), orderBy("createdAt", "desc")), snap => {
       setRecords(snap.docs.map(d => ({ id: d.id, ...d.data() } as LifecycleRecord)));
     });
-    getDocs(collection(db, "users")).then(s => setUsers(s.docs.map(d => ({ id: d.id, ...d.data() }))));
+    getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId))).then(s => setUsers(s.docs.map(d => ({ id: d.id, ...d.data() }))));
     return () => unsub();
-  }, []);
+  }, [userData?.companyId]);
 
   const handleCreate = async () => {
     if (!selEmp || !targetDate) return;
@@ -79,7 +82,8 @@ export default function EmployeeLifecycle() {
         status: "Pending",
         tasks: defaultTasks,
         targetDate,
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        companyId: userData?.companyId || ""
       });
       setShowModal(false);
       setSelEmp("");

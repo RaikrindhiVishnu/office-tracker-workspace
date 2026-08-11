@@ -24,7 +24,7 @@ const CATEGORIES = ["Development", "Testing", "Meeting", "Design", "Support", "O
 const STATUSES = ["Completed", "In Progress", "Blocked", "Pending"];
 
 export default function DailySheetView() {
-  const { user } = useAuth();
+  const { user, userData } = useAuth();
   const [projects, setProjects] = useState<any[]>([]);
   const [userFullName, setUserFullName] = useState("");
 
@@ -343,6 +343,7 @@ export default function DailySheetView() {
             tasks: [newTask],
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
+            companyId: userData?.companyId || "",
           };
           await addDoc(collection(db, "dailySheets"), payload);
         }

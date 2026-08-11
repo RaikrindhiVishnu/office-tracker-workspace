@@ -7,6 +7,8 @@ import {
   collection,
   getDocs,
   onSnapshot,
+  query,
+  where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -19,7 +21,7 @@ type User = {
 };
 
 export default function GlobalChatLauncher() {
-  const { user } = useAuth();
+  const { user, userData } = useAuth();
   const [showChat, setShowChat] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -30,11 +32,12 @@ export default function GlobalChatLauncher() {
 
     const fetchUsers = async () => {
       try {
-        const usersSnapshot = await getDocs(collection(db, "users"));
+        if (!userData?.companyId) return;
+        const usersSnapshot = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
         const usersList = usersSnapshot.docs
           .map(doc => ({
             uid: doc.id,
-            ...doc.data(),
+            ...(doc.data() as any),
           } as User))
           .filter(u => u.uid !== user?.uid);
         setUsers(usersList);
@@ -46,9 +49,10 @@ export default function GlobalChatLauncher() {
     fetchUsers();
 
     // Listen for presence updates
-    const unsubscribePresence = onSnapshot(collection(db, "presence"), (snapshot) => {
+    if (!userData?.companyId) return;
+    const unsubscribePresence = onSnapshot(query(collection(db, "presence"), where("companyId", "==", userData.companyId)), (snapshot: any) => {
       const presenceData: { [key: string]: any } = {};
-      snapshot.docs.forEach(doc => {
+      snapshot.docs.forEach((doc: any) => {
         presenceData[doc.id] = doc.data();
       });
 
@@ -61,7 +65,7 @@ export default function GlobalChatLauncher() {
     return () => {
       unsubscribePresence();
     };
-  }, [user]);
+  }, [user, userData?.companyId]);
 
   if (!user) return null;
 

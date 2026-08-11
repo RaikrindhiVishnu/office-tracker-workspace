@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import { db } from "@/lib/firebase";
 import { collection, query, getDocs, where, Timestamp } from "firebase/firestore";
 import ReportPreview from "./ReportPreview";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ReportBuilder() {
+  const { userData } = useAuth();
   const [date, setDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [department, setDepartment] = useState<string>("All");
   
@@ -25,12 +27,14 @@ export default function ReportBuilder() {
     setLoading(true);
     try {
       // 1. Fetch Users
-      const usersSnap = await getDocs(collection(db, "users"));
+      if (!userData?.companyId) return;
+      const usersSnap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
       const usersData = usersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
       // 2. Fetch Attendance for the selected date
       const attSnap = await getDocs(query(
         collection(db, "attendance"),
+        where("companyId", "==", userData.companyId),
         where("date", "==", date)
       ));
       
@@ -44,6 +48,7 @@ export default function ReportBuilder() {
 
       const wuSnap = await getDocs(query(
         collection(db, "workUpdates"),
+        where("companyId", "==", userData.companyId),
         where("createdAt", ">=", Timestamp.fromDate(startOfDay)),
         where("createdAt", "<=", Timestamp.fromDate(endOfDay))
       ));
@@ -52,13 +57,15 @@ export default function ReportBuilder() {
       // 4. Fetch Daily Sheets
       const dsSnap = await getDocs(query(
         collection(db, "dailySheets"),
+        where("companyId", "==", userData.companyId),
         where("dateStr", "==", date)
       ));
       const dsData = dsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
       // 5. Fetch Leaves (Active on this date)
       const leavesSnap = await getDocs(query(
-        collection(db, "leaveRequests"),
+        collection(db, "leaves"),
+        where("companyId", "==", userData.companyId),
         where("status", "==", "Approved")
       ));
       const leavesData = leavesSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter((l: any) => {

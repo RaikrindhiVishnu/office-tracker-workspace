@@ -294,12 +294,13 @@ export const MobileAdminDashboard: React.FC = () => {
     await setDoc(doc(db, "monthlyAttendance", monthKey), { [uid]: { [dateStr]: status }, updatedAt: serverTimestamp() }, { merge: true });
   };
   const loadMessages = async () => {
-    const snap = await getDocs(collection(db, "messages"));
+    if (!userData?.companyId) return;
+    const snap = await getDocs(query(collection(db, "messages"), where("companyId", "==", userData.companyId)));
     setMessages(snap.docs.map((d) => ({ id: d.id, text: d.data().text })));
   };
   const sendMessage = async () => {
     if (!newMsg.trim()) return;
-    await addDoc(collection(db, "messages"), { text: newMsg, createdAt: serverTimestamp() });
+    await addDoc(collection(db, "messages"), { text: newMsg, createdAt: serverTimestamp(), companyId: userData?.companyId || "" });
     setNewMsg("");
     loadMessages();
   };
@@ -383,33 +384,41 @@ export const MobileAdminDashboard: React.FC = () => {
 
   // Fetch projects and users for Project Management
   useEffect(() => {
-    if (!user) return;
+    if (!userData?.companyId) return;
     const unsubProjects = onSnapshot(
-      query(collection(db, "projects"), orderBy("createdAt", "desc")),
+      query(collection(db, "projects"), where("companyId", "==", userData.companyId), orderBy("createdAt", "desc")),
       (snap) => setProjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
 
-    const unsubUsers = onSnapshot(collection(db, "users"), (snap) =>
+    const unsubUsers = onSnapshot(query(collection(db, "users"), where("companyId", "==", userData.companyId)), (snap) =>
       setUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
     const unsubAnnouncements = onSnapshot(
-      query(collection(db, "messages"), orderBy("createdAt", "desc")),
+      query(collection(db, "messages"), where("companyId", "==", userData.companyId), orderBy("createdAt", "desc")),
       (snap) => setAnnouncements(snap.docs.map(d => ({ id: d.id, ...d.data() })))
     );
-    const unsubEvents = onSnapshot(collection(db, "companyEvents"), (snap) =>
+    const unsubEvents = onSnapshot(query(collection(db, "companyEvents"), where("companyId", "==", userData.companyId)), (snap) =>
       setCompanyEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
-    const unsubLeaves = onSnapshot(query(collection(db, "leaveRequests"), where("status", "==", "Pending")), (snap) =>
+    const unsubLeaves = onSnapshot(query(collection(db, "leaveRequests"), where("companyId", "==", userData.companyId), where("status", "==", "Pending")), (snap) =>
       setPendingLeaves(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
+    const unsubHolidays = onSnapshot(query(collection(db, "holidays"), where("companyId", "==", userData.companyId), orderBy("date", "asc")), (snap) => {
+      if (snap.empty) {
+        setHolidays([]);
+      } else {
+        setHolidays(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }
+    });
     return () => {
       unsubProjects();
       unsubUsers();
       unsubAnnouncements();
       unsubEvents();
       unsubLeaves();
+      unsubHolidays();
     };
-  }, [user]);
+  }, [userData?.companyId]);
 
   // Fetch today's attendance for the Live Timer
   useEffect(() => {

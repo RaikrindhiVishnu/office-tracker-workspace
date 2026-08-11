@@ -157,6 +157,8 @@ interface ConfirmState {
 // ══════════════════════════════════════════════════════════
 // Executive dashboard uses shared Firebase db from @/lib/firebase
 // (Removed standalone Firebase initialization to prevent duplicate app errors)
+import { useAuth } from "@/context/AuthContext";
+import { query, where } from "firebase/firestore";
 
 // ══════════════════════════════════════════════════════════
 //  THEME
@@ -242,10 +244,13 @@ function useCollection<T extends { id: string }>(colName: string): { data: T[]; 
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { userData } = useAuth();
 
   useEffect(() => {
+    if (!userData?.companyId) return;
+    const q = query(collection(db, colName), where("companyId", "==", userData.companyId));
     const unsub = onSnapshot(
-      collection(db, colName),
+      q,
       (snap) => {
         setData(snap.docs.map((d) => ({ id: d.id, ...d.data() } as T)));
         setLoading(false);
@@ -255,8 +260,8 @@ function useCollection<T extends { id: string }>(colName: string): { data: T[]; 
         setLoading(false);
       }
     );
-    return unsub;
-  }, [colName]);
+    return () => unsub();
+  }, [colName, userData?.companyId]);
 
   return { data, loading, error };
 }
@@ -964,6 +969,7 @@ const NAV_ITEMS = [
 //  MAIN DASHBOARD
 // ══════════════════════════════════════════════════════════
 export default function ExecutiveDashboard() {
+  const { userData } = useAuth();
   const [tab, setTab] = useState("overview");
   const [role, setRole] = useState("Admin");
   const [filter, setFilter] = useState("Monthly");
@@ -994,7 +1000,8 @@ export default function ExecutiveDashboard() {
     }));
 
   const loadEmployeesFull = async () => {
-    const usersSnap = await getDocs(collection(db, "users"));
+    if (!userData?.companyId) return;
+    const usersSnap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
     const rowsData: Employee[] = usersSnap.docs.map(u => {
       const userData = u.data();
       return {

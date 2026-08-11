@@ -5,8 +5,10 @@ import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTi
 import { db } from "@/lib/firebase";
 import { DailyTask } from "@/types/dailyTask";
 import SectionLoader from "@/components/common/SectionLoader";
+import { useAuth } from "@/context/AuthContext";
 
 export default function EmployeeTasksView({ user }: { user: any }) {
+  const { userData } = useAuth();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -17,13 +19,14 @@ export default function EmployeeTasksView({ user }: { user: any }) {
   const [projectColumns, setProjectColumns] = useState<any[]>([]);
 
   useEffect(() => {
+    if (!userData?.companyId) return;
     // Fetch users for resolving "Created By" names
-    import("firebase/firestore").then(({ getDocs, collection }) => {
-      getDocs(collection(db, "users")).then(snap => {
+    import("firebase/firestore").then(({ getDocs, collection, query, where }) => {
+      getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId))).then(snap => {
         setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
       }).catch(console.error);
     });
-  }, []);
+  }, [userData?.companyId]);
 
   useEffect(() => {
     if (!user?.uid) return;

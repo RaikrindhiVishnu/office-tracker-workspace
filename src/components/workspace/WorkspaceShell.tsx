@@ -14,6 +14,7 @@ import NotesApp from "./apps/NotesApp";
 import CalendarApp from "./apps/CalendarApp";
 import TasksApp from "./apps/TasksApp";
 import MarketplaceApp from "./apps/MarketplaceApp";
+import BookmarksApp from "./apps/BookmarksApp";
 
 import PlansApp from "./apps/PlansApp";
 
@@ -105,7 +106,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
         )}
 
         {/* 3. Main Application Content */}
-        <main className="flex-1 overflow-auto bg-slate-50 relative z-10">
+        <main className="flex-1 overflow-auto bg-slate-50 relative z-10 p-4">
           {activeApp === "home" ? children : null}
           {activeApp === "mail" ? <MailApp /> : null}
           {activeApp === "contacts" ? <ContactsApp /> : null}
@@ -115,7 +116,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           {activeApp === "marketplace" ? <MarketplaceApp /> : null}
 
           {/* Newly Added Missing Apps Placeholders */}
-          {activeApp === "bookmarks" ? <DummyApp title="Bookmarks" desc="Save and organize your favorite links across the enterprise." /> : null}
+          {activeApp === "bookmarks" ? <BookmarksApp /> : null}
           {activeApp === "chat" ? <DummyApp title="Cliq Chat" desc="Real-time messaging and collaboration for your team." /> : null}
           {activeApp === "analytics" ? <DummyApp title="Analytics" desc="Insights and metrics to drive business decisions." /> : null}
           {activeApp === "admin-legacy" ? <DummyApp title="Admin Panel" desc="Configure workspace settings, users, and security policies." /> : null}

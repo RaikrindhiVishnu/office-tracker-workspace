@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 import {
   doc,
   getDoc,
@@ -46,6 +47,7 @@ const emptySalary: Salary = {
 /* ================= COMPONENT ================= */
 
 export default function SalaryStructure() {
+  const { user } = useAuth();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] =
     useState<Employee | null>(null);
@@ -58,7 +60,8 @@ export default function SalaryStructure() {
   useEffect(() => {
     const loadEmployees = async () => {
       try {
-        const snap = await getDocs(collection(db, "users"));
+        if (!user?.companyId) return;
+        const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
 
         const list: Employee[] = snap.docs
           .map((doc) => ({

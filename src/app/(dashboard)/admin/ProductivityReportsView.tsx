@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Employee } from "@/types/Employee";
+import { useAuth } from "@/context/AuthContext";
 
 interface ProductivityData {
   uid: string;
@@ -15,6 +16,7 @@ interface ProductivityData {
 }
 
 export default function ProductivityReportsView() {
+  const { user, userData } = useAuth();
   const [data, setData] = useState<ProductivityData[]>([]);
   const [loading, setLoading] = useState(false);
   const [monthStr, setMonthStr] = useState(() => {
@@ -25,11 +27,12 @@ export default function ProductivityReportsView() {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const snap = await getDocs(collection(db, "users"));
+      if (!userData?.companyId) return;
+      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
       setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() } as Employee)));
     };
     fetchUsers();
-  }, []);
+  }, [userData?.companyId]);
 
   const loadReport = async () => {
     if (!users.length) return;

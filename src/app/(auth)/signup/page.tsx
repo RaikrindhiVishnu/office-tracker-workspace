@@ -12,7 +12,7 @@ import { Building2, ArrowRight, User, Lock, Mail, CheckCircle2 } from "lucide-re
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialPlan = searchParams.get("plan") || "starter";
+  const initialPlan = searchParams?.get("plan") || "starter";
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);

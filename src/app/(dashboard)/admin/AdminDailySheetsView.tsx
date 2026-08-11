@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 import {
   collection, query, onSnapshot, orderBy, doc, getDoc, where, getDocs, updateDoc
 } from "firebase/firestore";
@@ -84,6 +85,7 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function AdminDailySheetsView() {
+  const { user } = useAuth();
   const [allEntries, setAllEntries] = useState<DailySheetEntry[]>([]);
   const [employees, setEmployees] = useState<{ uid: string; name: string; department?: string }[]>([]);
   const [attendanceMap, setAttendanceMap] = useState<Record<string, { in: string; out: string; sys: string }>>({});
@@ -125,15 +127,20 @@ export default function AdminDailySheetsView() {
   // ── Fetch ─────────────────────────────────────────────────────────────────
   useEffect(() => {
     const unsubDaily = onSnapshot(
-      query(collection(db, "dailySheets"), orderBy("createdAt", "desc")),
+      query(
+        collection(db, "dailySheets"),
+        where("companyId", "==", user?.companyId || ""),
+        orderBy("createdAt", "desc")
+      ),
       (snap) => {
         const data = snap.docs.map((d) => ({ id: d.id, ...d.data() } as DailySheetEntry));
         setAllEntries(data);
       }
     );
 
+    const usersQuery = user?.companyId ? query(collection(db, "users"), where("companyId", "==", user.companyId)) : collection(db, "users");
     const unsubUsers = onSnapshot(
-      collection(db, "users"),
+      usersQuery,
       (snap) => {
         const list: { uid: string; name: string; department?: string }[] = [];
         snap.docs.forEach((doc) => {

@@ -6,6 +6,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { triggerEmailNotification, triggerPushNotification } from "@/lib/notifications";
+import { useAuth } from "@/context/AuthContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ const SHIFT_COLORS = ["#3b82f6", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#e
 const SHIFT_EMOJI: Record<string, string> = { Morning: "🌅", Evening: "🌆", Night: "🌙", General: "🕐", Flexible: "⚡" };
 
 export default function ShiftManagement() {
+  const { user, userData } = useAuth();
   const [tab, setTab] = useState<"shifts" | "assignments">("shifts");
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [assignments, setAssignments] = useState<ShiftAssignment[]>([]);
@@ -73,11 +75,13 @@ export default function ShiftManagement() {
     const unsubAssign = onSnapshot(query(collection(db, "shiftAssignments"), orderBy("assignedAt", "desc")), snap => {
       setAssignments(snap.docs.map(d => ({ id: d.id, ...d.data() } as ShiftAssignment)));
     });
-    getDocs(query(collection(db, "users"), where("accountType", "==", "EMPLOYEE"))).then(snap => {
-      setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
+    if (userData?.companyId) {
+      getDocs(query(collection(db, "users"), where("accountType", "==", "EMPLOYEE"), where("companyId", "==", userData.companyId))).then(snap => {
+        setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      });
+    }
     return () => { unsubShifts(); unsubAssign(); };
-  }, []);
+  }, [userData?.companyId]);
 
   const handleAddShift = async (e: React.FormEvent) => {
     e.preventDefault();

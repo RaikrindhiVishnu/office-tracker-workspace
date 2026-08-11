@@ -5,11 +5,11 @@
 import { useState, useEffect, useRef } from "react";
 import {
   collection, onSnapshot, addDoc, deleteDoc, updateDoc,
-  doc, serverTimestamp, query, orderBy, limit,
+  doc, serverTimestamp, query, orderBy, limit, where,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { auth } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
+import { useAuth } from "@/context/AuthContext";
 import {
   FaThLarge,
   FaBirthdayCake,
@@ -144,11 +144,12 @@ interface UserData {
   email?: string;
   profilePhoto?: string;
   role?: string;
+  companyId?: string;
 }
 
 export default function GreetingsAdmin() {
+  const { userData } = useAuth();
   const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<UserData | null>(null);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -205,7 +206,8 @@ export default function GreetingsAdmin() {
   }, []);
 
   useEffect(() => {
-    const u1 = onSnapshot(collection(db, "users"), snap => {
+    if (!userData?.companyId) return;
+    const u1 = onSnapshot(query(collection(db, "users"), where("companyId", "==", userData.companyId)), snap => {
       const employeeList: Employee[] = snap.docs
         .map(d => {
           const data = d.data();
@@ -237,21 +239,16 @@ export default function GreetingsAdmin() {
         department: e.department,
       }));
       setAllStaff(staffList);
-
-      if (user?.email) {
-        const myDoc = snap.docs.find(d => d.data().email === user.email);
-        if (myDoc) setUserData({ ...myDoc.data() } as UserData);
-      }
     });
 
-    const u2 = onSnapshot(collection(db, "festivals"), s => setFestivals(s.docs.map(d => ({ id: d.id, ...d.data() } as Festival))));
-    const u3 = onSnapshot(collection(db, "companyEvents"), s => setEvents(s.docs.map(d => ({ id: d.id, ...d.data() } as CompanyEvent))));
-    const u4 = onSnapshot(query(collection(db, "greetingLogs"), orderBy("sentAt", "desc"), limit(200)), s => setLogs(s.docs.map(d => ({ id: d.id, ...d.data() } as GreetingLog))));
-    const u5 = onSnapshot(collection(db, "achievements"), s => setAchievements(s.docs.map(d => ({ id: d.id, ...d.data() } as Achievement))));
-    const u6 = onSnapshot(collection(db, "newJoiners"), s => setNewJoiners(s.docs.map(d => ({ id: d.id, ...d.data() } as NewJoiner))));
+    const u2 = onSnapshot(query(collection(db, "festivals"), where("companyId", "==", userData.companyId)), s => setFestivals(s.docs.map(d => ({ id: d.id, ...d.data() } as Festival))));
+    const u3 = onSnapshot(query(collection(db, "companyEvents"), where("companyId", "==", userData.companyId)), s => setEvents(s.docs.map(d => ({ id: d.id, ...d.data() } as CompanyEvent))));
+    const u4 = onSnapshot(query(collection(db, "greetingLogs"), where("companyId", "==", userData.companyId), orderBy("sentAt", "desc"), limit(200)), s => setLogs(s.docs.map(d => ({ id: d.id, ...d.data() } as GreetingLog))));
+    const u5 = onSnapshot(query(collection(db, "achievements"), where("companyId", "==", userData.companyId)), s => setAchievements(s.docs.map(d => ({ id: d.id, ...d.data() } as Achievement))));
+    const u6 = onSnapshot(query(collection(db, "newJoiners"), where("companyId", "==", userData.companyId)), s => setNewJoiners(s.docs.map(d => ({ id: d.id, ...d.data() } as NewJoiner))));
 
     return () => { u1(); u2(); u3(); u4(); u5(); u6(); };
-  }, [user]);
+  }, [userData?.companyId]);
 
   const recipientList = allStaff.length > 0 ? allStaff : employees.map(e => ({ id: e.id, email: e.email, name: e.name, department: e.department }));
   const recipientCount = recipientList.length;
@@ -274,7 +271,7 @@ export default function GreetingsAdmin() {
   const sendWish = async (emp: Employee) => {
     setSending(emp.id);
     try {
-      const res = await fetch("/api/send-birthday-wish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ employeeId: emp.id, email: emp.email, name: emp.name, sentBy: "admin" }) });
+      const res = await fetch("/api/send-birthday-wish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ employeeId: emp.id, email: emp.email, name: emp.name, sentBy: "admin", companyId: userData?.companyId }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       await updateDoc(doc(db, "users", emp.id), { lastWishSentOn: todayISO });
@@ -288,7 +285,7 @@ export default function GreetingsAdmin() {
     setSending("ann_" + emp.id);
     const years = yearsWorked(emp.joinDate || "");
     try {
-      const res = await fetch("/api/send-anniversary-wish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ employeeId: emp.id, email: emp.email, name: emp.name, years, sentBy: "admin" }) });
+      const res = await fetch("/api/send-anniversary-wish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ employeeId: emp.id, email: emp.email, name: emp.name, years, sentBy: "admin", companyId: userData?.companyId }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       await updateDoc(doc(db, "users", emp.id), { lastAnniversarySentOn: todayISO });
@@ -300,22 +297,22 @@ export default function GreetingsAdmin() {
 
   const sendAchievement = async (ach: Achievement) => {
     setSending("ach_" + ach.id);
-    try { const res = await fetch("/api/send-achievement-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ achievementId: ach.id, email: ach.employeeEmail, name: ach.employeeName, title: ach.title, category: ach.category, description: ach.description, sentBy: "admin" }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Achievement email sent to ${ach.employeeName}!`); }
+    try { const res = await fetch("/api/send-achievement-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ achievementId: ach.id, email: ach.employeeEmail, name: ach.employeeName, title: ach.title, category: ach.category, description: ach.description, sentBy: "admin", companyId: userData?.companyId }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Achievement email sent to ${ach.employeeName}!`); }
     catch (e: any) { showToast(e.message || "Failed", false); } finally { setSending(null); }
   };
   const sendWelcome = async (joiner: NewJoiner) => {
     setSending("wel_" + joiner.id);
-    try { const res = await fetch("/api/send-welcome-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ joinerId: joiner.id, email: joiner.email, name: joiner.name, department: joiner.department, designation: joiner.designation, joinDate: joiner.joinDate, sentBy: "admin" }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Welcome email sent to ${joiner.name}!`); }
+    try { const res = await fetch("/api/send-welcome-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ joinerId: joiner.id, email: joiner.email, name: joiner.name, department: joiner.department, designation: joiner.designation, joinDate: joiner.joinDate, sentBy: "admin", companyId: userData?.companyId }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Welcome email sent to ${joiner.name}!`); }
     catch (e: any) { showToast(e.message || "Failed", false); } finally { setSending(null); }
   };
   const sendFestival = async (fest: Festival) => {
     setSending(fest.id);
-    try { const res = await fetch("/api/send-festival-greeting", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ festivalId: fest.id, sentBy: "admin", recipients: recipientEmails }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Festival sent! (${data.sent ?? recipientCount} emails)`); }
+    try { const res = await fetch("/api/send-festival-greeting", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ festivalId: fest.id, sentBy: "admin", recipients: recipientEmails, companyId: userData?.companyId }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Festival sent! (${data.sent ?? recipientCount} emails)`); }
     catch (e: any) { showToast(e.message || "Failed", false); } finally { setSending(null); }
   };
   const sendEvent = async (ev: CompanyEvent, type: "announcement" | "reminder" = "announcement") => {
     setSending(ev.id + type);
-    try { const res = await fetch("/api/send-event-announcement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: ev.id, type, sentBy: "admin", recipients: recipientEmails }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Event ${type} sent! (${data.sent ?? recipientCount} emails)`); }
+    try { const res = await fetch("/api/send-event-announcement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: ev.id, type, sentBy: "admin", recipients: recipientEmails, companyId: userData?.companyId }) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); showToast(`Event ${type} sent! (${data.sent ?? recipientCount} emails)`); }
     catch (e: any) { showToast(e.message || "Failed", false); } finally { setSending(null); }
   };
 
@@ -344,6 +341,7 @@ export default function GreetingsAdmin() {
           priority: mailPriority,
           sentBy: "admin",
           attachments: mailAttachments,
+          companyId: userData?.companyId,
         }),
       });
       const data = await res.json();
@@ -393,7 +391,7 @@ export default function GreetingsAdmin() {
     if (Object.keys(err).length) { setFormErr(err); return; }
     setSaving(true);
     try {
-      const payload = { ...achForm, employeeName: achForm.employeeName.trim(), employeeEmail: achForm.employeeEmail.trim().toLowerCase(), title: achForm.title.trim(), description: achForm.description.trim(), updatedAt: serverTimestamp() };
+      const payload = { ...achForm, employeeName: achForm.employeeName.trim(), employeeEmail: achForm.employeeEmail.trim().toLowerCase(), title: achForm.title.trim(), description: achForm.description.trim(), updatedAt: serverTimestamp(), companyId: userData?.companyId };
       if (achModal === "new") await addDoc(collection(db, "achievements"), { ...payload, createdAt: serverTimestamp() }); else if (achModal) await updateDoc(doc(db, "achievements", achModal.id), payload);
       setAchModal(null); setAchForm(emptyAch); setFormErr({}); showToast(achModal === "new" ? "Achievement added!" : "Updated!");
     }
@@ -409,7 +407,7 @@ export default function GreetingsAdmin() {
     if (Object.keys(err).length) { setFormErr(err); return; }
     setSaving(true);
     try {
-      const payload = { ...joinForm, name: joinForm.name.trim(), email: joinForm.email.trim().toLowerCase(), department: joinForm.department.trim() || null, designation: joinForm.designation.trim() || null, updatedAt: serverTimestamp() };
+      const payload = { ...joinForm, name: joinForm.name.trim(), email: joinForm.email.trim().toLowerCase(), department: joinForm.department.trim() || null, designation: joinForm.designation.trim() || null, updatedAt: serverTimestamp(), companyId: userData?.companyId };
       if (joinModal === "new") await addDoc(collection(db, "newJoiners"), { ...payload, createdAt: serverTimestamp() }); else if (joinModal) await updateDoc(doc(db, "newJoiners", joinModal.id), payload);
       setJoinModal(null); setJoinForm(emptyJoin); setFormErr({}); showToast(joinModal === "new" ? "New joiner added!" : "Updated!");
     }
@@ -423,7 +421,7 @@ export default function GreetingsAdmin() {
     if (Object.keys(err).length) { setFormErr(err); return; }
     setSaving(true);
     try {
-      const payload = { ...festForm, title: festForm.title.trim(), emailSubject: festForm.emailSubject.trim(), emailMessage: festForm.emailMessage.trim(), updatedAt: serverTimestamp() };
+      const payload = { ...festForm, title: festForm.title.trim(), emailSubject: festForm.emailSubject.trim(), emailMessage: festForm.emailMessage.trim(), updatedAt: serverTimestamp(), companyId: userData?.companyId };
       if (festModal === "new") await addDoc(collection(db, "festivals"), { ...payload, createdAt: serverTimestamp() }); else if (festModal) await updateDoc(doc(db, "festivals", festModal.id), payload);
       setFestModal(null); setFestForm(emptyFest); setFormErr({}); showToast(festModal === "new" ? "Festival added!" : "Updated!");
     }
@@ -437,7 +435,7 @@ export default function GreetingsAdmin() {
     if (Object.keys(err).length) { setFormErr(err); return; }
     setSaving(true);
     try {
-      const payload = { ...eventForm, title: eventForm.title.trim(), description: eventForm.description.trim(), location: eventForm.location?.trim() || null, rsvpLink: eventForm.rsvpLink?.trim() || null, updatedAt: serverTimestamp() };
+      const payload = { ...eventForm, title: eventForm.title.trim(), description: eventForm.description.trim(), location: eventForm.location?.trim() || null, rsvpLink: eventForm.rsvpLink?.trim() || null, updatedAt: serverTimestamp(), companyId: userData?.companyId };
       if (eventModal === "new") await addDoc(collection(db, "companyEvents"), { ...payload, createdAt: serverTimestamp() }); else if (eventModal) await updateDoc(doc(db, "companyEvents", eventModal.id), payload);
       setEventModal(null); setEventForm(emptyEvent); setFormErr({}); showToast(eventModal === "new" ? "Event added!" : "Updated!");
     }
@@ -467,11 +465,9 @@ export default function GreetingsAdmin() {
   const nextBday = nextBdayList[0] ?? null;
   const sameDayBdays = nextBday ? nextBdayList.filter(e => e.daysLeft === nextBday.daysLeft) : [];
 
-  // ✅ FIXED: Only show upcoming/today festivals — past ones are excluded from the dashboard card.
-  // Past festivals still appear in the Festivals management tab where admin can update the year.
   const _festsWithDays = festivals.map(f => ({ ...f, daysLeft: daysUntil(f.festivalDate) }));
   const nextFestList = _festsWithDays
-    .filter(f => f.daysLeft >= 0)           // ← ONLY future + today; drop negatives
+    .filter(f => f.daysLeft >= 0)
     .sort((a, b) => a.daysLeft - b.daysLeft);
   const nextFest = nextFestList[0] ?? null;
 
@@ -483,7 +479,6 @@ export default function GreetingsAdmin() {
 
   const recentEmails = logs.slice(0, 8);
 
-  // ✅ NEW: Filtered employee list for "select" mode
   const filteredStaffForSelect = recipientList.filter(r =>
     r.name.toLowerCase().includes(mailSearch.toLowerCase()) ||
     r.email.toLowerCase().includes(mailSearch.toLowerCase()) ||
@@ -992,7 +987,7 @@ export default function GreetingsAdmin() {
               <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 4 }}>
                 <div style={{ width: 34, height: 34, borderRadius: 9, overflow: "hidden", flexShrink: 0, boxShadow: "0 2px 8px rgba(25,54,119,.25)", border: "2px solid #e4e9f2" }}>
                   {userData?.profilePhoto
-                    ? <img src={userData.profilePhoto} alt="Admin" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ? <img src={userData.profilePhoto as string} alt="Admin" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     : <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg,#193677,#2563eb)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 12 }}>
                       {(userData?.name || user?.email || "A")[0].toUpperCase()}
                     </div>

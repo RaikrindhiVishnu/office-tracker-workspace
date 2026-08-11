@@ -83,7 +83,7 @@ export default function AddTransactionForm({
 
   // ── Upload receipt to Firebase Storage ──────────────────────────────────
   async function uploadReceipt(file: File): Promise<string> {
-    const path      = `receipts/${user!.uid}/${Date.now()}_${file.name}`;
+    const path      = `companies/${userData?.companyId}/receipts/${user!.uid}/${Date.now()}_${file.name}`;
     const storageRef = ref(storage, path);
     const task       = uploadBytesResumable(storageRef, file);
 

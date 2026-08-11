@@ -21,6 +21,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const companyId = otherData.companyId;
+    if (!companyId) {
+      return NextResponse.json({ error: "Company ID is missing." }, { status: 400 });
+    }
+
+    // 1️⃣ Enforce Subscription Limits
+    const companyRef = adminDb.collection("companies").doc(companyId);
+    const companySnap = await companyRef.get();
+    
+    if (!companySnap.exists) {
+      return NextResponse.json({ error: "Company not found." }, { status: 404 });
+    }
+    
+    const companyData = companySnap.data();
+    const plan = companyData?.plan?.id || "starter";
+    const seatLimits: Record<string, number> = {
+      starter: 10,
+      pro: 50,
+      enterprise: 9999
+    };
+    const maxSeats = seatLimits[plan] || 10;
+
+    const usersSnap = await adminDb.collection("users").where("companyId", "==", companyId).count().get();
+    const currentUsers = usersSnap.data().count;
+
+    if (currentUsers >= maxSeats) {
+      return NextResponse.json(
+        { error: `Subscription limit reached. Your ${plan.toUpperCase()} plan allows a maximum of ${maxSeats} employees. Please upgrade your plan.` },
+        { status: 403 }
+      );
+    }
+
     const tempPassword = generatePassword();
 
     // 1️⃣ Create Firebase Auth user
@@ -30,7 +62,7 @@ export async function POST(req: NextRequest) {
       displayName: name,
     });
 
-    // 2️⃣ Save to Firestore
+    // 3️⃣ Save to Firestore
     await adminDb.collection("users").doc(userRecord.uid).set({
       uid: userRecord.uid,
       email: email.trim().toLowerCase(),
@@ -43,7 +75,7 @@ export async function POST(req: NextRequest) {
       ...otherData,
     });
 
-    // 3️⃣ Send welcome email
+    // 4️⃣ Send welcome email
     await sendEmployeeWelcomeEmail({ email, name, tempPassword });
 
     return NextResponse.json({ success: true, uid: userRecord.uid });

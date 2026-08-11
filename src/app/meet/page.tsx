@@ -3,7 +3,8 @@
 import MeetChatApp from "@/components/MeetChatAppUpdated";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 /* ================= TYPES ================= */
 
@@ -17,16 +18,20 @@ type User = {
 /* ================= PAGE ================= */
 
 export default function MeetPage() {
+  const { userData } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadUsers();
-  }, []);
+    if (userData?.companyId) {
+      loadUsers();
+    }
+  }, [userData?.companyId]);
 
   const loadUsers = async () => {
     try {
-      const snap = await getDocs(collection(db, "users"));
+      if (!userData?.companyId) return;
+      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
 
       const list: User[] = snap.docs.map((doc) => {
         const data = doc.data() as Partial<User>;

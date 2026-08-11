@@ -28,6 +28,7 @@ export type View =
   | "expenses"
   | "approval-center"
   | "payroll"
+  | "settings"
   | "productivity"
   | "budget"
   | "gantt"

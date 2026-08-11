@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { collection, getDocs, doc, setDoc, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Employee } from "@/types/Employee";
+import { useAuth } from "@/context/AuthContext";
 
 interface PayrollRecord {
   uid: string;
@@ -18,6 +19,7 @@ interface PayrollRecord {
 }
 
 export default function AdminPayrollView() {
+  const { user } = useAuth();
   const [records, setRecords] = useState<PayrollRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [monthStr, setMonthStr] = useState(() => {
@@ -29,11 +31,12 @@ export default function AdminPayrollView() {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const snap = await getDocs(collection(db, "users"));
+      if (!user?.companyId) return;
+      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
       setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() } as Employee)));
     };
     fetchUsers();
-  }, []);
+  }, [user?.companyId]);
 
   const handleGeneratePayroll = async () => {
     setLoading(true);

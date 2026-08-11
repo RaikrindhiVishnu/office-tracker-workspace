@@ -49,6 +49,7 @@ export default function ContextualSidebar() {
       { id: "regularization", label: "Regularization", icon: History },
       { id: "documents", label: "Documents", icon: Folder },
       { id: "profile", label: "Profile", icon: User },
+      { id: "settings", label: "Settings", icon: Settings },
       { id: "help", label: "Help", icon: HelpCircle },
     ];
 

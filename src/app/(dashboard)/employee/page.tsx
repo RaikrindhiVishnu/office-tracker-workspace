@@ -271,6 +271,17 @@ export default function ZohoStyleEmployeeDashboard() {
   }, [user]);
 
   useEffect(() => {
+    if (!user) return;
+    return onSnapshot(
+      query(collection(db, "messages"), where("companyId", "==", userData?.companyId || ""), orderBy("createdAt", "desc")),
+      (snap) => {
+        setMessages(snap.docs.map(d => d.data().text));
+        setAnnouncements(snap.docs.map(d => ({ id: d.id, text: d.data().text })));
+      }
+    );
+  }, [user]);
+
+  useEffect(() => {
     return onSnapshot(query(collection(db, "projects"), orderBy("createdAt", "desc")),
       snap => setProjects(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
   }, []);
@@ -342,19 +353,7 @@ export default function ZohoStyleEmployeeDashboard() {
     }
   }, [attendance, todayBreaks, activeBreak]);
 
-  useEffect(() => {
-    return onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "desc")),
-      snap => {
-        const docs = snap.docs.map(d => ({
-          id: d.id,
-          text: (d.data() as any).text || "",
-          createdAt: (d.data() as any).createdAt
-        }));
-        setAnnouncements(docs);
-        setMessages(docs.map(d => d.text));
-      });
 
-  }, []);
 
   useEffect(() => {
     try {
@@ -364,7 +363,7 @@ export default function ZohoStyleEmployeeDashboard() {
   }, []);
 
   useEffect(() => {
-    getDocs(query(collection(db, "users"))).then(snap => {
+    getDocs(query(collection(db, "users"), where("companyId", "==", userData?.companyId || ""))).then(snap => {
       setUsers(snap.docs.map(d => ({ uid: d.id, ...(d.data() as any) })));
     });
   }, []);
@@ -485,7 +484,7 @@ export default function ZohoStyleEmployeeDashboard() {
     if (!file.type.startsWith("image/")) { alert("Please select an image file"); return; }
     try {
       setUploading(true);
-      const snap = await uploadBytes(ref(storage, `profilePhotos/${user.uid}/${Date.now()}_${file.name}`), file);
+      const snap = await uploadBytes(ref(storage, `companies/${userData?.companyId}/profilePhotos/${user.uid}/${Date.now()}_${file.name}`), file);
       const url = await getDownloadURL(snap.ref);
       await setDoc(doc(db, "users", user.uid), { profilePhoto: url }, { merge: true });
       setProfilePhoto(url); alert("Profile photo updated successfully!");

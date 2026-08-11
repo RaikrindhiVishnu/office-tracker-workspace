@@ -499,17 +499,18 @@ export default function Dashboard({
       <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 lg:p-6">
 
         {/* Header: search + filters */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="relative w-full sm:w-80">
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input type="text" placeholder="Search employees..." value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:outline-none transition-colors"
-            />
-          </div>
-          <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row gap-4 flex-1">
+            <div className="relative w-full sm:w-80">
+              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" placeholder="Search employees..." value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:outline-none transition-colors"
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
             {(["ALL", "ONLINE", "OFFLINE"] as const).map((s) => (
               <button key={s} onClick={() => handleFilterChange(s)}
                 className={`px-4 py-2 rounded-xl font-medium transition-all ${filterStatus === s
@@ -523,6 +524,16 @@ export default function Dashboard({
             ))}
           </div>
         </div>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setView('settings')}
+            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold shadow-md shadow-indigo-200 hover:bg-indigo-700 transition-all flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            Company Settings
+          </button>
+        </div>
+      </div>
 
         <p className="text-sm text-slate-600 mb-4">
           Showing {filteredRows.length === 0 ? 0 : startIndex + 1}–{Math.min(startIndex + itemsPerPage, filteredRows.length)} of {filteredRows.length} employees

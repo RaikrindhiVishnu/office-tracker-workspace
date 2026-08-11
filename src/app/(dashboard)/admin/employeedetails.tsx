@@ -44,7 +44,8 @@ export default function EmployeeDetails({
     // Fetch all leads so the Admin can assign employees to them
     const fetchLeads = async () => {
       try {
-        const q = query(collection(db, "users"), where("role", "==", "lead"));
+        if (!user?.companyId) return;
+        const q = query(collection(db, "users"), where("role", "==", "lead"), where("companyId", "==", user.companyId));
         const snap = await getDocs(q);
         setLeadsList(snap.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email })));
       } catch (err) {

@@ -96,8 +96,9 @@ interface Asset {
 // ─────────────────────────────────────────────────────────────
 // 3. FIRESTORE SERVICES
 // ─────────────────────────────────────────────────────────────
-export function subscribeEmployees(cb: (items: Employee[], total: number) => void) {
-  return onSnapshot(collection(db, "users"), snap => {
+export function subscribeEmployees(companyId: string | undefined, cb: (items: Employee[], total: number) => void) {
+  if (!companyId) return () => {};
+  return onSnapshot(query(collection(db, "users"), where("companyId", "==", companyId)), snap => {
     const items = snap.docs.map(d => {
       const data = d.data() as Employee;
       const resolvedSalary = (typeof data.salary === "number" ? data.salary : 0)
@@ -223,7 +224,7 @@ export function subscribeAssets(
 // ─────────────────────────────────────────────────────────────
 // 4. MAIN HOOK
 // ─────────────────────────────────────────────────────────────
-function useFinance(month: string) {
+function useFinance(month: string, companyId?: string) {
   const [employees,     setEmployees]     = useState<Employee[]>([]);
   const [totalSalary,   setTotalSalary]   = useState(0);
   const [payroll,       setPayroll]       = useState<PayrollEntry[]>([]);
@@ -235,12 +236,12 @@ function useFinance(month: string) {
   const [totalAssets,   setTotalAssets]   = useState(0);
 
   useEffect(() => {
-    const u1 = subscribeEmployees((items, total) => { setEmployees(items); setTotalSalary(total); });
+    const u1 = subscribeEmployees(companyId, (items, total) => { setEmployees(items); setTotalSalary(total); });
     const u2 = subscribePayroll(month, (items, totals) => { setPayroll(items); setPayrollTotals(totals); });
     const u3 = subscribeExpenses(month, (items, total, bycat) => { setExpenses(items); setTotalManual(total); setByCategory(bycat); });
     const u4 = subscribeAssets(month, (items, total) => { setAssets(items); setTotalAssets(total); });
     return () => { u1(); u2(); u3(); u4(); };
-  }, [month]);
+  }, [month, companyId]);
 
   const finalSalaryUsed = payrollTotals.totalFinal > 0 ? payrollTotals.totalFinal : totalSalary;
   const grandTotal = finalSalaryUsed + totalManual + totalAssets;
@@ -1171,8 +1172,9 @@ type Tab = "overview" | "expenses" | "payroll" | "employees" | "assets" | "fires
 export default function FinancialDashboard() {
   const [month, setMonth] = useState("2026-03");
   const [tab,   setTab]   = useState<Tab>("overview");
+  const { user, userData } = useAuth();
 
-  const data = useFinance(month);
+  const data = useFinance(month, userData?.companyId);
 
   const handleAddExpense = useCallback((d: Omit<Expense,      "id"|"month"|"createdAt">)        => addExpense(d),  []);
   const handleDelExpense = useCallback((id: string)                                               => deleteExpense(id), []);
@@ -1180,7 +1182,6 @@ export default function FinancialDashboard() {
   const handleDelPayroll = useCallback((id: string)                                               => deletePayroll(id), []);
   const handleAddAsset   = useCallback((d: Omit<Asset,        "id"|"totalCost"|"createdAt">)    => addAsset(d),    []);
   const handleDelAsset   = useCallback((id: string)                                               => deleteAsset(id),  []);
-  const { user } = useAuth();
 
   const TABS: { key: Tab; label: string; count?: number }[] = [
     { key: "overview",  label: "Overview" },

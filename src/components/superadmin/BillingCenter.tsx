@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { CreditCard, DollarSign, ArrowUpRight, TrendingUp, Download, Receipt } from "lucide-react";
+import React, { useState } from "react";
+import { CreditCard, DollarSign, ArrowUpRight, TrendingUp, Download, Receipt, Zap, CheckCircle2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const revenueData = [
@@ -14,7 +14,34 @@ const revenueData = [
 ];
 
 export default function BillingCenter({ companies, mrr }: { companies: any[], mrr: number }) {
-  
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+
+  const handleSubscribe = async (priceId: string, planName: string) => {
+    setLoadingPlan(planName);
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companyId: companies.length > 0 ? companies[0].id : "demo_company",
+          priceId: priceId,
+          customerEmail: "admin@officetracker.com", // In a real app, use the current user's email
+        }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert("Failed to create checkout session");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("An error occurred");
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
       
@@ -101,6 +128,59 @@ export default function BillingCenter({ companies, mrr }: { companies: any[], mr
           </div>
         </div>
 
+      </div>
+
+      <div className="bg-slate-900 rounded-3xl border border-slate-800 shadow-xl p-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-12 opacity-10">
+          <Zap size={200} className="text-indigo-400" />
+        </div>
+        
+        <div className="relative z-10">
+          <h3 className="text-2xl font-black text-white mb-2">Upgrade to Enterprise</h3>
+          <p className="text-slate-400 font-medium mb-8 max-w-lg">
+            Unlock advanced analytics, AI-powered automation, and priority 24/7 support.
+          </p>
+          
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm">
+              <div className="text-slate-300 font-bold uppercase tracking-wider text-xs mb-2">Pro Plan</div>
+              <div className="text-4xl font-black text-white mb-4">₹2,999 <span className="text-lg text-slate-500 font-medium">/mo</span></div>
+              <ul className="space-y-3 mb-8">
+                {["Up to 50 employees", "Standard Support", "Basic Analytics", "10GB Storage"].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-slate-300 text-sm font-medium">
+                    <CheckCircle2 size={16} className="text-emerald-500" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <button 
+                onClick={() => handleSubscribe("price_1Q_pro_mock", "Pro")}
+                disabled={loadingPlan !== null}
+                className="w-full py-3 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl transition-colors disabled:opacity-50"
+              >
+                {loadingPlan === "Pro" ? "Processing..." : "Subscribe to Pro"}
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-6 rounded-2xl border border-indigo-500 shadow-2xl shadow-indigo-500/20">
+              <div className="text-indigo-200 font-bold uppercase tracking-wider text-xs mb-2">Enterprise Plan</div>
+              <div className="text-4xl font-black text-white mb-4">₹9,999 <span className="text-lg text-indigo-300 font-medium">/mo</span></div>
+              <ul className="space-y-3 mb-8">
+                {["Unlimited employees", "24/7 Priority Support", "Advanced AI Analytics", "Unlimited Storage", "Custom Integrations"].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-white text-sm font-medium">
+                    <CheckCircle2 size={16} className="text-indigo-300" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <button 
+                onClick={() => handleSubscribe("price_1Q_enterprise_mock", "Enterprise")}
+                disabled={loadingPlan !== null}
+                className="w-full py-3 bg-slate-900 hover:bg-black text-white font-bold rounded-xl transition-colors shadow-lg disabled:opacity-50"
+              >
+                {loadingPlan === "Enterprise" ? "Processing..." : "Upgrade to Enterprise"}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>

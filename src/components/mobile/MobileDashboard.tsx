@@ -602,26 +602,26 @@ export const MobileDashboard: React.FC = () => {
 
   // Fetch projects and users for Project Management
   useEffect(() => {
-    if (!user) return;
+    if (!userData?.companyId) return;
     const unsubProjects = onSnapshot(
-      query(collection(db, "projects"), orderBy("createdAt", "desc")),
+      query(collection(db, "projects"), where("companyId", "==", userData.companyId), orderBy("createdAt", "desc")),
       (snap) => setProjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
 
-    const unsubUsers = onSnapshot(collection(db, "users"), (snap) =>
+    const unsubUsers = onSnapshot(query(collection(db, "users"), where("companyId", "==", userData.companyId)), (snap) =>
       setUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
     const unsubAnnouncements = onSnapshot(
-      query(collection(db, "messages"), orderBy("createdAt", "desc")),
+      query(collection(db, "messages"), where("companyId", "==", userData.companyId), orderBy("createdAt", "desc")),
       (snap) => setAnnouncements(snap.docs.map(d => ({ id: d.id, ...d.data() })))
     );
-    const unsubEvents = onSnapshot(collection(db, "companyEvents"), (snap) =>
+    const unsubEvents = onSnapshot(query(collection(db, "companyEvents"), where("companyId", "==", userData.companyId)), (snap) =>
       setCompanyEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
-    const unsubLeaves = onSnapshot(query(collection(db, "leaveRequests"), where("status", "==", "Pending")), (snap) =>
+    const unsubLeaves = onSnapshot(query(collection(db, "leaveRequests"), where("companyId", "==", userData.companyId), where("status", "==", "Pending")), (snap) =>
       setPendingLeaves(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
-    const unsubHolidays = onSnapshot(query(collection(db, "holidays"), orderBy("date", "asc")), (snap) => {
+    const unsubHolidays = onSnapshot(query(collection(db, "holidays"), where("companyId", "==", userData.companyId), orderBy("date", "asc")), (snap) => {
       if (snap.empty) {
         setHolidays(CANONICAL_HOLIDAYS);
       } else {
@@ -636,7 +636,7 @@ export const MobileDashboard: React.FC = () => {
       unsubLeaves();
       unsubHolidays();
     };
-  }, [user]);
+  }, [user, userData?.companyId]);
 
   // Fetch today's attendance for the Live Timer
   useEffect(() => {

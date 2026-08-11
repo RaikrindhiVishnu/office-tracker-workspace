@@ -49,6 +49,7 @@ import InvoicesView from "./InvoicesView";
 import ITAssetsView from "./it-assets/page";
 import AIInsightsView from "./AIInsightsView";
 import DepartmentAnalytics from "./DepartmentAnalytics";
+import AdminSettingsView from "./AdminSettingsView";
 import AdminAppraisalView from "./AdminAppraisalView";
 import AdminJobsView from "./AdminJobsView";
 import CompanyPoliciesView from "../employee/views/CompanyPoliciesView";
@@ -132,8 +133,14 @@ const formatTotal = (m?: number): string => {
   return h ? `${h}h ${min}m` : `${min}m`;
 };
 
-const calculateTotalMinutes = (sessions: Session[]) => {
+const calculateTotalMinutes = (sessions: Session[], settings?: any) => {
   let total = 0;
+  
+  const startHour = parseInt(settings?.attendance?.shiftStartTime?.split(':')[0] || "10", 10);
+  const startMin = parseInt(settings?.attendance?.shiftStartTime?.split(':')[1] || "0", 10);
+  const endHour = parseInt(settings?.attendance?.shiftEndTime?.split(':')[0] || "19", 10);
+  const endMin = parseInt(settings?.attendance?.shiftEndTime?.split(':')[1] || "0", 10);
+
   for (const s of sessions) {
     if (!s?.checkIn) continue;
     const start = s.checkIn?.toDate
@@ -146,10 +153,10 @@ const calculateTotalMinutes = (sessions: Session[]) => {
       : new Date();
 
     const boundaryStart = new Date(start);
-    boundaryStart.setHours(10, 0, 0, 0);
+    boundaryStart.setHours(startHour, startMin, 0, 0);
 
     const boundaryEnd = new Date(start);
-    boundaryEnd.setHours(19, 0, 0, 0);
+    boundaryEnd.setHours(endHour, endMin, 0, 0);
 
     const effectiveStart = new Date(Math.max(start.getTime(), boundaryStart.getTime()));
     const effectiveEnd = new Date(Math.min(end.getTime(), boundaryEnd.getTime()));
@@ -200,6 +207,7 @@ export default function AdminPage() {
   const [editedUser, setEditedUser] = useState<Employee | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const { user, loading, userData } = useAuth();
+  const { companyData } = useWorkspace();
   const router = useRouter();
   const [showMeet, setShowMeet] = useState(false);
   const [openExcel, setOpenExcel] = useState(false);
@@ -333,11 +341,13 @@ export default function AdminPage() {
   }, [loading, user]);
 
   const loadDashboard = async (selectedDate?: string) => {
+    if (!userData?.companyId) return;
     setBusy(true);
     const nowLocal = new Date();
     const localDateStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
     const targetDate = selectedDate || localDateStr;
-    const usersSnap = await getDocs(collection(db, "users"));
+    const usersQuery = query(collection(db, "users"), where("companyId", "==", userData?.companyId || ""));
+    const usersSnap = await getDocs(usersQuery);
     const rowsData: EmployeeRow[] = [];
 
     for (const u of usersSnap.docs) {
@@ -391,7 +401,8 @@ export default function AdminPage() {
   };
 
   const loadUsers = async () => {
-    const snap = await getDocs(collection(db, "users"));
+    if (!userData?.companyId) return;
+    const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
     setUsers(
       snap.docs.map((d) => ({
         id: d.id,
@@ -402,15 +413,24 @@ export default function AdminPage() {
   };
 
   const loadMessages = async () => {
-    const snap = await getDocs(collection(db, "messages"));
+    if (!userData?.companyId) return;
+    const snap = await getDocs(query(collection(db, "messages"), where("companyId", "==", userData.companyId)));
     setMessages(snap.docs.map((d) => ({ id: d.id, text: d.data().text })));
   };
 
   const loadLeaveRequests = async () => {
+    if (!userData?.companyId) return;
+    const usersSnap = await getDocs(query(collection(db, "users"), where("companyId", "==", userData.companyId)));
+    const validUids = new Set(usersSnap.docs.map(d => d.id));
+    
     const snap = await getDocs(
       query(collection(db, "leaveRequests"), orderBy("createdAt", "desc"))
     );
-    setLeaveRequests(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })));
+    setLeaveRequests(
+      snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as any) }))
+        .filter((req: any) => validUids.has(req.uid))
+    );
   };
 
   const loadAdminAttendance = async () => {
@@ -443,7 +463,9 @@ export default function AdminPage() {
         const ci = sess.checkIn?.toDate()?.getTime();
         if (!ci) return;
         const now = new Date();
-        const shiftEnd = new Date(); shiftEnd.setHours(19, 0, 0, 0);
+        const endHour = parseInt(companyData?.settings?.attendance?.shiftEndTime?.split(':')[0] || "19", 10);
+        const endMin = parseInt(companyData?.settings?.attendance?.shiftEndTime?.split(':')[1] || "0", 10);
+        const shiftEnd = new Date(); shiftEnd.setHours(endHour, endMin, 0, 0);
         let co = sess.checkOut ? sess.checkOut.toDate().getTime() : Math.min(now.getTime(), shiftEnd.getTime());
         if (activeBreak?.startTime && !sess.checkOut) co = activeBreak.startTime.toDate().getTime();
         if (co > ci) {
@@ -466,15 +488,15 @@ export default function AdminPage() {
       const iv = setInterval(calc, 1000);
       return () => clearInterval(iv);
     }
-  }, [adminAttendance, todayBreaks, activeBreak]);
+  }, [adminAttendance, todayBreaks, activeBreak, companyData]);
 
   useEffect(() => {
-    if (loading || !user) return;
+    if (loading || !user || !userData?.companyId) return;
     loadDashboard();
     loadUsers();
     loadMessages();
     loadLeaveRequests();
-  }, [loading, user]);
+  }, [loading, user, userData?.companyId]);
 
   const doCheckIn = async () => { if (!user) return; setBusyAttendance(true); await checkIn(user.uid); await loadAdminAttendance(); setBusyAttendance(false); };
   const doCheckOut = async () => { if (!user) return; setBusyAttendance(true); await checkOut(user.uid); await loadAdminAttendance(); setBusyAttendance(false); };
@@ -487,7 +509,7 @@ export default function AdminPage() {
   /* ================= ACTIONS ================= */
   const sendMessage = async () => {
     if (!newMsg.trim()) return;
-    await addDoc(collection(db, "messages"), { text: newMsg, createdAt: serverTimestamp() });
+    await addDoc(collection(db, "messages"), { text: newMsg, createdAt: serverTimestamp(), companyId: userData?.companyId || "" });
     setNewMsg("");
     loadMessages();
   };
@@ -597,6 +619,7 @@ export default function AdminPage() {
           accountType,
           role,
           department,
+          companyId: user.companyId,
         }),
       });
       const data = await res.json();
@@ -648,6 +671,10 @@ export default function AdminPage() {
 
           {view === "departments" && (
             <DepartmentAnalytics />
+          )}
+
+          {view === "settings" && (
+            <AdminSettingsView />
           )}
 
           {view === "appraisals" && (

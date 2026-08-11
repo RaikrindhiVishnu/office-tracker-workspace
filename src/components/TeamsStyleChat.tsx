@@ -272,7 +272,7 @@ const CSS = `
 `;
 
 export default function TeamsStyleChat({ users, targetUid }: { users: User[]; targetUid?: string | null }) {
-  const { user } = useAuth();
+  const { user, userData } = useAuth();
   const [tab, setTab] = useState<"chats" | "calls">("chats");
   const [activeTab, setActiveTab] = useState<"all" | "direct" | "groups">("all");
   const [selectedChat, setSelectedChat] = useState<Chat | null>(null);
@@ -548,7 +548,7 @@ export default function TeamsStyleChat({ users, targetUid }: { users: User[]; ta
     setUploading(true);
     try {
       let fu = "", fn = "", ft = "";
-      if (selectedFile) { const r = ref(storage, `chat-files/${chatId}/${Date.now()}_${selectedFile.name}`); await uploadBytes(r, selectedFile); fu = await getDownloadURL(r); fn = selectedFile.name; ft = selectedFile.type; }
+      if (selectedFile) { const r = ref(storage, `companies/${userData?.companyId}/chat-files/${chatId}/${Date.now()}_${selectedFile.name}`); await uploadBytes(r, selectedFile); fu = await getDownloadURL(r); fn = selectedFile.name; ft = selectedFile.type; }
       const path = selectedChat.isGroup ? `groupChats/${chatId}/messages` : `chats/${chatId}/messages`;
       const msg: any = { senderUid: user.uid, senderName: getUserName(user), status: "sent", readBy: [user.uid], createdAt: serverTimestamp() };
       if (text.trim()) msg.text = text; if (fu) { msg.fileUrl = fu; msg.fileName = fn; msg.fileType = ft; }
@@ -616,7 +616,7 @@ export default function TeamsStyleChat({ users, targetUid }: { users: User[]; ta
 
   const changeGroupAvatar = async (file: File) => {
     if (!groupData) return;
-    const storageRef = ref(storage, `group-avatar/${groupData.id}`);
+    const storageRef = ref(storage, `companies/${userData?.companyId}/group-avatar/${groupData.id}`);
     await uploadBytes(storageRef, file);
     const url = await getDownloadURL(storageRef);
     await updateDoc(doc(db, "groupChats", groupData.id), { groupAvatar: url });
