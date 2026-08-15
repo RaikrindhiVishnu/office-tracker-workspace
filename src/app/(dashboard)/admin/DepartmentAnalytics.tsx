@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { collection, query, getDocs, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from "recharts";
 import type { Employee } from "@/types/Employee";
@@ -22,7 +22,8 @@ const HEADING_COLORS = [
 ];
 
 export default function DepartmentAnalytics() {
-  const { user } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
+  const activeCompanyId = authCompanyId || (userData?.companyId as string | undefined);
   const [users, setUsers] = useState<Employee[]>([]);
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,9 +47,9 @@ export default function DepartmentAnalytics() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        if (!user?.companyId) return;
+        if (!activeCompanyId) return;
         const [usersSnap, tasksSnap, depsSnap] = await Promise.all([
-          getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId))),
+          getDocs(query(collection(db, "users"), where("companyId", "==", activeCompanyId))),
           getDocs(collection(db, "dailyTasks")),
           getDocs(collection(db, "departments"))
         ]);

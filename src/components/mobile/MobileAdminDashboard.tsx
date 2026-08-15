@@ -312,6 +312,7 @@ export const MobileAdminDashboard: React.FC = () => {
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [companyEvents, setCompanyEvents] = useState<any[]>([]);
   const [pendingLeaves, setPendingLeaves] = useState<any[]>([]);
+  const [holidays, setHolidays] = useState<any[]>([]);
 
   // Leave Request form states
   const [leaveType, setLeaveType] = useState<LeaveType>("casual");

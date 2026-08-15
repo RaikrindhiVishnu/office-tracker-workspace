@@ -8,7 +8,7 @@ export default function HomeScreen() {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartPathRef = useRef<SVGPathElement>(null);
   const chartFillRef = useRef<SVGPathElement>(null);
-  const barsRef = useRef<(SVGRectElement | null)[]>([]);
+  const barsRef = useRef<(HTMLDivElement | null)[]>([]);
   const appsRef = useRef<(HTMLDivElement | null)[]>([]);
   const statsRef = useRef<(HTMLDivElement | null)[]>([]);
 

@@ -26,7 +26,8 @@ export default function EmployeeDetails({
   setSelectedUser,
   onSave,
 }: EmployeeDetailsProps) {
-  const { user, userData } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
+  const companyId = authCompanyId || (userData?.companyId as string | undefined);
 
   const [editedUser, setEditedUser] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -44,8 +45,8 @@ export default function EmployeeDetails({
     // Fetch all leads so the Admin can assign employees to them
     const fetchLeads = async () => {
       try {
-        if (!user?.companyId) return;
-        const q = query(collection(db, "users"), where("role", "==", "lead"), where("companyId", "==", user.companyId));
+        if (!companyId) return;
+        const q = query(collection(db, "users"), where("role", "==", "lead"), where("companyId", "==", companyId));
         const snap = await getDocs(q);
         setLeadsList(snap.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email })));
       } catch (err) {
@@ -53,7 +54,7 @@ export default function EmployeeDetails({
       }
     };
     if (isAdmin) fetchLeads();
-  }, [isAdmin]);
+  }, [isAdmin, companyId]);
 
   /* -------------------------------------------------- */
   /* ✅ Admin Photo Upload */

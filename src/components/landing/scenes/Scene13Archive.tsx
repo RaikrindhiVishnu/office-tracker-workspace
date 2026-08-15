@@ -84,13 +84,13 @@ export default function Scene13Archive() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[150vh] bg-[#030305] text-white overflow-hidden font-sans"
+      className="relative w-full min-h-[150vh] bg-[#F2F2F2] text-slate-900 overflow-hidden font-sans"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       {/* Background Grid Lines (12 Columns) */}
       <div className="absolute inset-0 pointer-events-none flex z-0 opacity-40">
         {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} className="flex-1 border-r border-[#D9D9D9] h-full" style={{ borderLeft: i === 0 ? '1px solid #D9D9D9' : 'none' }} />
+          <div key={i} className="flex-1 border-r border-slate-900/10 h-full" style={{ borderLeft: i === 0 ? '1px solid rgba(15, 23, 42, 0.1)' : 'none' }} />
         ))}
       </div>
 
@@ -98,7 +98,7 @@ export default function Scene13Archive() {
       <div className="relative z-10 w-full h-full px-4 lg:px-8 max-w-[2000px] mx-auto">
         
         {/* Top Header Row */}
-        <div className="w-full flex justify-between text-[9px] sm:text-[10px] tracking-widest uppercase pt-6 pb-20 font-medium">
+        <div className="w-full flex justify-between text-[9px] sm:text-[10px] tracking-widest uppercase pt-6 pb-20 font-medium opacity-60">
           <span className="w-1/4">Term / Status</span>
           <span className="w-1/4">Title / Year</span>
           <span className="w-1/2 text-right">Office Tracker Awwwards EST 2026</span>
@@ -108,10 +108,10 @@ export default function Scene13Archive() {
         <div className="grid grid-cols-12 gap-0">
           
           {/* Col 1-3: Index List */}
-          <div className="col-span-12 md:col-span-3 lg:col-span-3 text-[9px] uppercase tracking-widest text-[#666666] pr-8 hidden md:block">
+          <div className="col-span-12 md:col-span-3 lg:col-span-3 text-[9px] uppercase tracking-widest text-slate-500 pr-8 hidden md:block">
             <div className="flex flex-col gap-1.5">
               {indices.map((item) => (
-                <div key={item.id} className="flex hover:text-white cursor-pointer transition-colors duration-300">
+                <div key={item.id} className="flex hover:text-slate-900 cursor-pointer transition-colors duration-300">
                   <span className="w-8">{String(item.id).padStart(2, "0")}</span>
                   <span className="flex-1 text-left truncate">
                     {item.title} - {item.year}
@@ -133,7 +133,7 @@ export default function Scene13Archive() {
                 { text: "EXPERIMENT", cls: "" },
                 { text: "SPACE", cls: "" },
                 { text: "IS AN EVOLVING", cls: "ml-[10%]" },
-                { text: "ARCHIVE OF", cls: "ml-[35%] text-white" },
+                { text: "ARCHIVE OF", cls: "ml-[35%] text-slate-900" },
                 { text: "UNPUBLISHED", cls: "ml-[10%]" },
                 { text: "WORKS", cls: "ml-[10%]" },
               ].map((line, i) => (

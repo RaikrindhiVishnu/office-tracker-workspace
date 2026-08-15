@@ -19,7 +19,8 @@ interface PayrollRecord {
 }
 
 export default function AdminPayrollView() {
-  const { user } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
+  const companyId = authCompanyId || (userData?.companyId as string | undefined);
   const [records, setRecords] = useState<PayrollRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [monthStr, setMonthStr] = useState(() => {
@@ -31,12 +32,12 @@ export default function AdminPayrollView() {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      if (!user?.companyId) return;
-      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
+      if (!companyId) return;
+      const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", companyId)));
       setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() } as Employee)));
     };
     fetchUsers();
-  }, [user?.companyId]);
+  }, [companyId]);
 
   const handleGeneratePayroll = async () => {
     setLoading(true);

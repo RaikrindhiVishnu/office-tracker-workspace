@@ -11,7 +11,7 @@ export default function FilesUtility() {
   ];
 
   const recentFiles = allFiles.filter(f => 
-    (f.name || f.title).toLowerCase().includes(search.toLowerCase())
+    ((f.name || f.title) ?? "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (

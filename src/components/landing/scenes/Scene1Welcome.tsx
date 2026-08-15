@@ -194,15 +194,16 @@ export default function Scene1Welcome({ isReady = true }: Scene1Props) {
 
   return (
     <div className="w-full relative">
-      <div ref={containerRef} className="w-full bg-black relative overflow-hidden">
+      <div ref={containerRef} className="w-full bg-[#030305] relative overflow-hidden">
 
-        {/* Black Screen BG with White Grid Lines */}
-        <div className="absolute inset-0 pointer-events-none">
-          {/* Base Grid */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:4rem_4rem]" />
-          
-          {/* Subtle vignette/radial gradient to fade edges into pure black */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,black_100%)]" />
+        {/* Premium Dark Theme Background Glows */}
+        <div className="absolute inset-0 pointer-events-none opacity-60">
+          <div className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] bg-white/5 rounded-full blur-[150px] opacity-50" />
+          <div className="absolute top-[20%] right-[-10%] w-[50vw] h-[50vw] bg-white/5 rounded-full blur-[150px] opacity-40" />
+          <div className="absolute bottom-[-20%] left-[20%] w-[70vw] h-[50vw] bg-white/5 rounded-full blur-[120px] opacity-60" />
+
+          {/* subtle noise texture overlay */}
+          <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-overlay"></div>
         </div>
 
         <div ref={pinSectionRef} className="h-screen w-full relative flex flex-col items-center justify-center">

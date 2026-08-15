@@ -17,9 +17,9 @@ export default function ProfileSettings() {
 
   useEffect(() => {
     if (userData) {
-      setName(userData.name || "");
-      setPhone(userData.phone || "");
-      setTimezone(userData.timezone || "UTC");
+      setName((userData.name as string) || "");
+      setPhone((userData.phone as string) || "");
+      setTimezone((userData.timezone as string) || "UTC");
     }
   }, [userData]);
 

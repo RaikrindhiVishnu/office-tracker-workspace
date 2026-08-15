@@ -25,7 +25,7 @@ function daysInMonth(month: number, year: number): number {
 }
 
 export default function PayrollGenerator() {
-  const { user } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
   const today = new Date();
 
   const [currentView, setCurrentView]       = useState<View>("payroll");
@@ -42,11 +42,13 @@ export default function PayrollGenerator() {
   const monthKey    = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
   const yearOptions = [today.getFullYear(), today.getFullYear() - 1, today.getFullYear() - 2];
 
-  useEffect(() => { loadEmployees(); }, [monthKey]);
+  const activeCompanyId = authCompanyId || (userData?.companyId as string | undefined);
+
+  useEffect(() => { loadEmployees(); }, [monthKey, activeCompanyId]);
 
   const loadEmployees = async () => {
-    if (!user?.companyId) return;
-    const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
+    if (!activeCompanyId) return;
+    const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", activeCompanyId)));
     const list: Employee[] = [];
     for (const docSnap of snap.docs) {
       const uid  = docSnap.id;

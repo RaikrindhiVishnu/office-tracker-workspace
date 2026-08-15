@@ -40,7 +40,7 @@ export default function Scene9Growth() {
         
         // Counters animate
         .to(counterRefs.current, {
-          innerHTML: (i) => [500, 25, 99.9, 1][i],
+          innerHTML: (i: number) => [500, 25, 99.9, 1][i],
           duration: 2,
           snap: { innerHTML: 0.1 },
           onUpdate: function() {

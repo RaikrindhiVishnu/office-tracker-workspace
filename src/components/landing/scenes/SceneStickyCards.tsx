@@ -19,25 +19,25 @@ const cards = [
   {
     title: "Deep Analytical Insights",
     description: "Understand your workforce with powerful charts and real-time data tracking that actually makes sense.",
-    color: "bg-[#111111]",
+    color: "bg-[#2563EB]", // Blue
     textColor: "text-white"
   },
   {
     title: "Seamless Collaboration",
     description: "Connect your entire team across multiple timezones with tools designed for distributed work.",
-    color: "bg-[#111111]",
+    color: "bg-[#16A34A]", // Emerald Green
     textColor: "text-white"
   },
   {
     title: "Bank-Grade Security",
     description: "Your employee data is protected by enterprise-level encryption at rest and in transit.",
-    color: "bg-[#111111]",
+    color: "bg-[#8B5CF6]", // Purple
     textColor: "text-white"
   },
   {
     title: "Intelligent Automation",
     description: "Let our AI handle the repetitive tasks so you can focus on building a better culture.",
-    color: "bg-[#111111]",
+    color: "bg-[#F36924]", // Vibrant Orange
     textColor: "text-white"
   }
 ];

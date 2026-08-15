@@ -206,7 +206,7 @@ export default function AdminPage() {
   const [selectedDashboardRow, setSelectedDashboardRow] = useState<EmployeeRow | null>(null);
   const [editedUser, setEditedUser] = useState<Employee | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
-  const { user, loading, userData } = useAuth();
+  const { user, loading, userData, companyId: authCompanyId } = useAuth();
   const { companyData } = useWorkspace();
   const router = useRouter();
   const [showMeet, setShowMeet] = useState(false);
@@ -609,6 +609,7 @@ export default function AdminPage() {
     try {
       setCreatingUser(true);
       setMsg("");
+      const companyId = authCompanyId || (userData?.companyId as string | undefined) || "";
       const res = await fetch("/api/create-employee", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -619,7 +620,7 @@ export default function AdminPage() {
           accountType,
           role,
           department,
-          companyId: user.companyId,
+          companyId,
         }),
       });
       const data = await res.json();

@@ -10,6 +10,8 @@ import {
   serverTimestamp,
   collection,
   getDocs,
+  query,
+  where,
 } from "firebase/firestore";
 
 /* ================= TYPES ================= */
@@ -28,7 +30,8 @@ interface Salary {
   pt: string;
   tds: string;
   bankAccount: string;
-  pan: string;
+  ifsc: string;
+  upiId: string;
 }
 
 /* ================= EMPTY ================= */
@@ -41,13 +44,15 @@ const emptySalary: Salary = {
   pt: "",
   tds: "",
   bankAccount: "",
-  pan: "",
+  ifsc: "",
+  upiId: "",
 };
 
 /* ================= COMPONENT ================= */
 
 export default function SalaryStructure() {
-  const { user } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
+  const activeCompanyId = authCompanyId || (userData?.companyId as string | undefined);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] =
     useState<Employee | null>(null);
@@ -60,8 +65,8 @@ export default function SalaryStructure() {
   useEffect(() => {
     const loadEmployees = async () => {
       try {
-        if (!user?.companyId) return;
-        const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", user.companyId)));
+        if (!activeCompanyId) return;
+        const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", activeCompanyId)));
 
         const list: Employee[] = snap.docs
           .map((doc) => ({

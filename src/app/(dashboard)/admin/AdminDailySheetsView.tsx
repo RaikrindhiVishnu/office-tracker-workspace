@@ -85,7 +85,8 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function AdminDailySheetsView() {
-  const { user } = useAuth();
+  const { user, companyId: authCompanyId, userData } = useAuth();
+  const companyId = authCompanyId || (userData?.companyId as string | undefined);
   const [allEntries, setAllEntries] = useState<DailySheetEntry[]>([]);
   const [employees, setEmployees] = useState<{ uid: string; name: string; department?: string }[]>([]);
   const [attendanceMap, setAttendanceMap] = useState<Record<string, { in: string; out: string; sys: string }>>({});
@@ -129,7 +130,7 @@ export default function AdminDailySheetsView() {
     const unsubDaily = onSnapshot(
       query(
         collection(db, "dailySheets"),
-        where("companyId", "==", user?.companyId || ""),
+        where("companyId", "==", companyId || ""),
         orderBy("createdAt", "desc")
       ),
       (snap) => {
@@ -138,7 +139,7 @@ export default function AdminDailySheetsView() {
       }
     );
 
-    const usersQuery = user?.companyId ? query(collection(db, "users"), where("companyId", "==", user.companyId)) : collection(db, "users");
+    const usersQuery = companyId ? query(collection(db, "users"), where("companyId", "==", companyId)) : collection(db, "users");
     const unsubUsers = onSnapshot(
       usersQuery,
       (snap) => {

@@ -48,7 +48,7 @@ export default function Scene6Analytics() {
         
         // Counters tick up
         .to(counterRefs.current, {
-          innerHTML: (i) => [98, 1240, 15, 89][i],
+          innerHTML: (i: number) => [98, 1240, 15, 89][i],
           duration: 2,
           snap: { innerHTML: 1 },
           onUpdate: function() {
@@ -67,18 +67,20 @@ export default function Scene6Analytics() {
   }, []);
 
   return (
-    <div className="w-full"><div ref={triggerRef} className="w-full"><section ref={sectionRef} className="h-screen w-full bg-[#030305] relative overflow-hidden flex items-center justify-center border-b border-white/10">
-      <div className="max-w-7xl w-full px-8 z-10 flex flex-col items-center">
-        
-        <div className="text-center mb-16 max-w-3xl">
-          <h2 className="text-4xl lg:text-5xl font-black text-white mb-6">Real-Time Insights</h2>
-          <p className="text-xl text-white/60">
-            Monitor everything from attendance to project health from a bird's-eye view.
-          </p>
-        </div>
-        
-        {/* Analytics Dashboard Mockup */}
-        <div ref={chartWrapperRef} className="w-full max-w-5xl bg-[#111111] p-8 rounded-3xl shadow-2xl shadow-slate-200/50 border border-white/10 flex flex-col gap-8">
+    <div className="w-full">
+      <div ref={triggerRef} className="w-full">
+        <section ref={sectionRef} className="h-screen w-full bg-[#F2F2F2] relative overflow-hidden flex items-center justify-center border-b border-slate-900/10">
+          <div className="max-w-7xl w-full px-8 z-10 flex flex-col items-center">
+            
+            <div className="text-center mb-16 max-w-3xl">
+              <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Real-Time Insights</h2>
+              <p className="text-xl text-slate-600">
+                Monitor everything from attendance to project health from a bird's-eye view.
+              </p>
+            </div>
+            
+            {/* Analytics Dashboard Mockup */}
+            <div ref={chartWrapperRef} className="w-full max-w-5xl bg-white p-8 rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-900/10 flex flex-col gap-8">
            
            {/* Top Metrics Grid */}
            <div className="grid grid-cols-4 gap-6">
@@ -87,15 +89,15 @@ export default function Scene6Analytics() {
                 { label: "Tasks Completed", icon: <CheckSquare />, color: "text-indigo-500", bg: "bg-indigo-50", suffix: "" },
                 { label: "Late Arrivals", icon: <PieChart />, color: "text-rose-500", bg: "bg-rose-50", suffix: "" },
                 { label: "Productivity Score", icon: <TrendingUp />, color: "text-amber-500", bg: "bg-amber-50", suffix: "%" }
-              ].map((metric, i) => (
-                <div key={i} ref={(el) => { if (el) metricRefs.current[i] = el; }} className="bg-[#030305] p-4 rounded-2xl border border-white/10 flex flex-col">
+               ].map((metric, i) => (
+                <div key={i} ref={(el) => { if (el) metricRefs.current[i] = el; }} className="bg-slate-50 p-4 rounded-2xl border border-slate-900/5 flex flex-col">
                    <div className="flex items-center gap-3 mb-4">
                       <div className={`w-10 h-10 ${metric.bg} ${metric.color} rounded-xl flex items-center justify-center`}>
                          {metric.icon}
                       </div>
-                      <span className="text-sm font-bold text-white/60">{metric.label}</span>
+                      <span className="text-sm font-bold text-slate-500">{metric.label}</span>
                    </div>
-                   <div className="text-4xl font-black text-white mt-auto flex items-end">
+                   <div className="text-4xl font-black text-slate-900 mt-auto flex items-end">
                       <span ref={(el) => { if (el) counterRefs.current[i] = el; }}>0</span>
                       <span className="text-2xl text-slate-400 mb-1">{metric.suffix}</span>
                    </div>
@@ -104,7 +106,7 @@ export default function Scene6Analytics() {
            </div>
 
            {/* Main Chart Area */}
-           <div className="flex-1 bg-[#030305] rounded-2xl border border-white/10 p-6 flex flex-col h-64">
+           <div className="flex-1 bg-slate-50 rounded-2xl border border-slate-900/5 p-6 flex flex-col h-64">
               <div className="flex items-center justify-between mb-6">
                  <h4 className="font-bold text-slate-700 flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-indigo-500" /> Weekly Activity

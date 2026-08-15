@@ -119,15 +119,15 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           {activeApp === "bookmarks" ? <BookmarksApp /> : null}
           {activeApp === "chat" ? <DummyApp title="Cliq Chat" desc="Real-time messaging and collaboration for your team." /> : null}
           {activeApp === "analytics" ? <DummyApp title="Analytics" desc="Insights and metrics to drive business decisions." /> : null}
-          {activeApp === "admin-legacy" ? <DummyApp title="Admin Panel" desc="Configure workspace settings, users, and security policies." /> : null}
+          {(activeApp as string) === "admin-legacy" ? <DummyApp title="Admin Panel" desc="Configure workspace settings, users, and security policies." /> : null}
           {activeApp === "admin" ? <DummyApp title="Admin Portal" desc="System settings, payroll & approvals." /> : null}
-          {activeApp === "employee" ? <DummyApp title="Employee Portal" desc="Attendance, leaves & updates." /> : null}
-          {activeApp === "sales" ? <DummyApp title="Sales Analytics" desc="Lead pipeline & KPIs." /> : null}
-          {activeApp === "operations" ? <DummyApp title="Operations Analytics" desc="Workflows, logistics & efficiency." /> : null}
-          {activeApp === "finance" ? <DummyApp title="Financial Suite" desc="Billing & payroll reports." /> : null}
-          {activeApp === "executive" ? <DummyApp title="Executive Desk" desc="Corporate metrics & reports." /> : null}
-          {activeApp === "hr" ? <DummyApp title="HR Management" desc="Staff directory & new joiners." /> : null}
-          {activeApp === "support" ? <DummyApp title="Support Portal" desc="Tickets & support SLA hub." /> : null}
+          {(activeApp as string) === "employee" ? <DummyApp title="Employee Portal" desc="Attendance, leaves & updates." /> : null}
+          {(activeApp as string) === "sales" ? <DummyApp title="Sales Analytics" desc="Lead pipeline & KPIs." /> : null}
+          {(activeApp as string) === "operations" ? <DummyApp title="Operations Analytics" desc="Workflows, logistics & efficiency." /> : null}
+          {(activeApp as string) === "finance" ? <DummyApp title="Financial Suite" desc="Billing & payroll reports." /> : null}
+          {(activeApp as string) === "executive" ? <DummyApp title="Executive Desk" desc="Corporate metrics & reports." /> : null}
+          {(activeApp as string) === "hr" ? <DummyApp title="HR Management" desc="Staff directory & new joiners." /> : null}
+          {(activeApp as string) === "support" ? <DummyApp title="Support Portal" desc="Tickets & support SLA hub." /> : null}
         </main>
 
         {/* Global Modals */}
