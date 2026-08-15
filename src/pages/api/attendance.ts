@@ -1,15 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import admin from "firebase-admin";
-
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.cert(
-      JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT as string)
-    ),
-  });
-}
-
-const db = admin.firestore();
+import { getAdminDb } from "@/lib/firebaseAdmin";
 
 export default async function handler(
   req: NextApiRequest,
@@ -40,20 +30,20 @@ export default async function handler(
     const punchTime = new Date(time);
     const date = punchTime.toISOString().split("T")[0];
 
-    await db.collection("biometricLogs").add({
+    await getAdminDb().collection("biometricLogs").add({
       empCode,
       punchTime,
       createdAt: new Date(),
     });
 
-    const snapshot = await db
+    const snapshot = await getAdminDb()
       .collection("attendance")
       .where("empCode", "==", empCode)
       .where("date", "==", date)
       .get();
 
     if (snapshot.empty) {
-      await db.collection("attendance").add({
+      await getAdminDb().collection("attendance").add({
         empCode,
         date,
         checkIn: punchTime,
