@@ -129,7 +129,7 @@ export default function Scene2CheckIn() {
                  </div>
 
                  {/* Success Overlay */}
-                 <div ref={checkmarkContainerRef} className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm z-40">
+                 <div ref={checkmarkContainerRef} className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm z-40">
                     <div className="w-24 h-24 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.3)] mb-4">
                        <CheckCircle2 className="w-12 h-12 text-emerald-400" />
                     </div>
@@ -156,15 +156,15 @@ export default function Scene2CheckIn() {
             <div className="flex flex-col justify-center">
               
               <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#111111]/5 border border-white/10 text-white/80 text-xs font-bold uppercase tracking-[0.2em] mb-8 w-max">
-                <ScanFace className="w-4 h-4 text-indigo-400" /> Biometric Sync
+                <ScanFace className="w-4 h-4 text-white/80" /> Biometric Sync
               </div>
 
-              <h2 className="text-[9vw] lg:text-[4vw] font-black text-white mb-6 tracking-tighter leading-[1.1]">
+              <h2 className="text-[12vw] sm:text-[9vw] lg:text-[4vw] font-black text-white mb-4 lg:mb-6 tracking-tighter leading-[1.1]">
                 Walk In.<br />
                 <span className="text-white">You're Checked In.</span>
               </h2>
 
-              <p className="text-lg text-white/60 mb-12 leading-relaxed max-w-lg font-medium">
+              <p className="text-base sm:text-lg text-white/60 mb-8 lg:mb-12 leading-relaxed max-w-lg font-medium">
                 Eliminate queues and manual logging. As employees enter the lobby, facial recognition and biometric kiosks instantly sync their presence to the live dashboard.
               </p>
 
@@ -194,7 +194,7 @@ export default function Scene2CheckIn() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full h-3 bg-black/50 rounded-full mt-6 overflow-hidden shadow-inner">
+                <div className="w-full h-3 bg-black/10 rounded-full mt-6 overflow-hidden shadow-inner">
                   <div ref={progressBarRef} className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full relative shadow-[0_0_15px_rgba(99,102,241,0.5)]">
                      <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%)] bg-[length:20px_20px] animate-[slide_1s_linear_infinite]" />
                   </div>

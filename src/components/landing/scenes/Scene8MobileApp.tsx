@@ -118,7 +118,7 @@ export default function Scene8MobileApp() {
                     
                     {/* Header */}
                     <div className="px-6 py-4 flex justify-between items-center">
-                       <h4 className="font-bold text-2xl tracking-tighter text-white">Nexus</h4>
+                       <h4 className="font-bold text-2xl tracking-tighter text-white"></h4>
                        <div className="w-10 h-10 bg-[#111111] rounded-full flex items-center justify-center shadow-sm border border-white/10">
                           <Bell className="w-4 h-4 text-white/60" />
                        </div>

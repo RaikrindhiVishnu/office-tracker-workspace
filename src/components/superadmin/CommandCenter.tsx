@@ -68,7 +68,7 @@ export default function CommandCenter({ companies, mrr }: { companies: any[], mr
               <div>
                 <h4 className="font-bold text-lg text-white">15 companies are about to expire</h4>
                 <p className="text-indigo-200 text-sm mt-1">Their trials end within 48 hours. Historical data suggests a 20% discount email yields a 45% conversion rate.</p>
-                <button className="mt-3 bg-white text-indigo-900 px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-50 transition-colors">Generate & Send Campaign</button>
+                <button onClick={() => alert("This action is not available in the demo.")} className="mt-3 bg-white text-indigo-900 px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-50 transition-colors">Generate & Send Campaign</button>
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 flex gap-4">
@@ -76,7 +76,7 @@ export default function CommandCenter({ companies, mrr }: { companies: any[], mr
               <div>
                 <h4 className="font-bold text-lg text-white">Project module usage up 34%</h4>
                 <p className="text-indigo-200 text-sm mt-1">Compute load on the Projects database is increasing. AI recommends scaling up the read replicas.</p>
-                <button className="mt-3 bg-white/20 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-white/30 transition-colors">Auto-Scale Infrastructure</button>
+                <button onClick={() => alert("This action is not available in the demo.")} className="mt-3 bg-white/20 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-white/30 transition-colors">Auto-Scale Infrastructure</button>
               </div>
             </div>
           </div>
@@ -95,11 +95,11 @@ export default function CommandCenter({ companies, mrr }: { companies: any[], mr
                     <div className="text-[11px] font-bold text-rose-500">Expires in {i} days</div>
                   </div>
                 </div>
-                <button className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors opacity-0 group-hover:opacity-100">Renew</button>
+                <button onClick={() => alert("This action is not available in the demo.")} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors opacity-0 group-hover:opacity-100">Renew</button>
               </div>
             ))}
           </div>
-          <button className="w-full mt-6 py-3 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 font-bold text-sm hover:border-slate-300 hover:text-slate-700 transition-colors">View All Renewals</button>
+          <button onClick={() => alert("This action is not available in the demo.")} className="w-full mt-6 py-3 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 font-bold text-sm hover:border-slate-300 hover:text-slate-700 transition-colors">View All Renewals</button>
         </div>
 
       </div>

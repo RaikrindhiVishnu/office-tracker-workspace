@@ -171,7 +171,7 @@ export default function Scene14Wrapped() {
       <div ref={sec2PartyRef} className="absolute inset-0 flex flex-col items-center justify-center bg-[#1A1A1A] text-white">
 
 
-        <div className="party-number text-[8rem] font-black tracking-tighter flex items-center mb-10 text-[#95D829]">
+        <div className="party-number text-[4rem] sm:text-[8rem] font-black tracking-tighter flex items-center mb-8 sm:mb-10 text-[#95D829]">
           5 <span className="text-white/20 mx-4 font-light">|</span> 10
         </div>
 
@@ -228,7 +228,7 @@ export default function Scene14Wrapped() {
             <div className="w-[120%] aspect-square border border-white/10 rounded-full absolute -top-1/4 -right-1/4" />
           </div>
 
-          <h1 className="cluster-title text-[5rem] font-black tracking-tighter leading-[0.9] text-center bg-[#95D829] px-6 py-2 mb-10 z-10">
+          <h1 className="cluster-title text-[3rem] sm:text-[5rem] font-black tracking-tighter leading-[0.9] text-center bg-[#95D829] px-4 sm:px-6 py-2 mb-6 sm:mb-10 z-10">
             Who contributed the most?
           </h1>
 

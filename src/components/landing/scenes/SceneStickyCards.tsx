@@ -13,31 +13,31 @@ const cards = [
   {
     title: "Lightning Fast Performance",
     description: "Built on a modern stack to ensure every interaction feels instant. No more waiting for clunky HR software to load.",
-    color: "bg-[#1A1A1A]",
+    bgImage: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2940&auto=format&fit=crop",
     textColor: "text-white"
   },
   {
     title: "Deep Analytical Insights",
     description: "Understand your workforce with powerful charts and real-time data tracking that actually makes sense.",
-    color: "bg-[#2563EB]", // Blue
+    bgImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2940&auto=format&fit=crop",
     textColor: "text-white"
   },
   {
     title: "Seamless Collaboration",
     description: "Connect your entire team across multiple timezones with tools designed for distributed work.",
-    color: "bg-[#16A34A]", // Emerald Green
+    bgImage: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2850&auto=format&fit=crop",
     textColor: "text-white"
   },
   {
     title: "Bank-Grade Security",
     description: "Your employee data is protected by enterprise-level encryption at rest and in transit.",
-    color: "bg-[#8B5CF6]", // Purple
+    bgImage: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=2940&auto=format&fit=crop",
     textColor: "text-white"
   },
   {
     title: "Intelligent Automation",
     description: "Let our AI handle the repetitive tasks so you can focus on building a better culture.",
-    color: "bg-[#F36924]", // Vibrant Orange
+    bgImage: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2865&auto=format&fit=crop",
     textColor: "text-white"
   }
 ];
@@ -75,45 +75,58 @@ export default function SceneStickyCards() {
   }, []);
 
   return (
-    <section ref={containerRef} className="w-full bg-[#030305] py-32 px-4 md:px-8 relative z-10">
-      <div className="max-w-4xl mx-auto mb-24 text-center">
-        <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-white leading-none mb-6">
+    <section ref={containerRef} className="w-full bg-[#F2F2F2] py-32 px-4 md:px-8 relative z-10">
+      <div className="max-w-4xl mx-auto mb-8 text-center">
+        <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-black leading-none mb-6">
           Everything you need.
         </h2>
-        <p className="text-xl md:text-2xl text-white/60 font-medium">
+        <p className="text-xl md:text-2xl text-black/60 font-medium">
           Stacked up and ready to empower your team.
         </p>
       </div>
 
-      {/* pb-[20vh] ensures there is enough scroll space after the last card before the next section starts */}
-      <div className="max-w-4xl mx-auto pb-[20vh] relative">
+      {/* Re-added bottom padding to prevent the next section from overlapping */}
+      <div className="w-full mx-auto pb-[20vh] relative">
         {cards.map((card, i) => (
           <div
             key={i}
-            className={`sticky-card w-full h-[60vh] md:h-[500px] rounded-[2.5rem] p-8 md:p-12 flex flex-col justify-between shadow-2xl ${card.color} ${card.textColor} border border-white/10`}
+            className={`sticky-card w-full rounded-[2.5rem] flex flex-col md:flex-row justify-between shadow-2xl relative border border-slate-200 overflow-hidden bg-white`}
             style={{
                position: "sticky",
-               top: `${100 + i * 40}px`,
-               marginBottom: "20vh", // spacing between cards so you have to scroll to see the next one
+               top: `${80 + i * 40}px`, // slightly increased offset
+               height: "calc(100vh - 120px)", // Taller images
+               minHeight: "600px", // Taller min height
+               marginBottom: "15vh", 
                zIndex: i
             }}
           >
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-6">
-                Feature 0{i + 1}
-              </p>
-              <h3 className="text-4xl md:text-6xl font-black tracking-tight leading-none mb-6 max-w-2xl">
-                {card.title}
-              </h3>
-              <p className="text-xl md:text-2xl opacity-80 max-w-xl font-medium leading-relaxed">
-                {card.description}
-              </p>
+            {/* Left side: Text Content */}
+            <div className="relative z-10 p-8 md:p-16 flex flex-col justify-center h-full w-full md:w-1/2 bg-white">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-indigo-600 mb-6">
+                  Feature 0{i + 1}
+                </p>
+                <h3 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.1] mb-6">
+                  {card.title}
+                </h3>
+                <p className="text-lg md:text-xl text-slate-600 font-medium leading-relaxed mb-10 max-w-lg">
+                  {card.description}
+                </p>
+              </div>
+              
+              <div className="mt-8">
+                <button className="flex items-center gap-3 bg-slate-900 hover:bg-indigo-600 transition-colors text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg group">
+                  Learn more <MoveRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                </button>
+              </div>
             </div>
-            
-            <div className="self-end mt-auto">
-              <button className="flex items-center gap-3 bg-[#111111]/20 hover:bg-[#111111]/30 transition-colors backdrop-blur-md px-6 py-4 rounded-full font-bold text-lg">
-                Learn more <MoveRight size={24} />
-              </button>
+
+            {/* Right side: Image */}
+            <div className="hidden md:block w-full md:w-1/2 h-full relative overflow-hidden bg-slate-100 border-l border-slate-100">
+               <div 
+                  className="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-1000" 
+                  style={{ backgroundImage: `url('${card.bgImage}')` }} 
+               />
             </div>
           </div>
         ))}

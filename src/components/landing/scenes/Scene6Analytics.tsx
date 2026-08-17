@@ -72,7 +72,7 @@ export default function Scene6Analytics() {
         <section ref={sectionRef} className="h-screen w-full bg-[#F2F2F2] relative overflow-hidden flex items-center justify-center border-b border-slate-900/10">
           <div className="max-w-7xl w-full px-8 z-10 flex flex-col items-center">
             
-            <div className="text-center mb-16 max-w-3xl">
+            <div className="text-center mb-8 lg:mb-16 max-w-3xl">
               <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Real-Time Insights</h2>
               <p className="text-xl text-slate-600">
                 Monitor everything from attendance to project health from a bird's-eye view.
@@ -80,7 +80,7 @@ export default function Scene6Analytics() {
             </div>
             
             {/* Analytics Dashboard Mockup */}
-            <div ref={chartWrapperRef} className="w-full max-w-5xl bg-white p-8 rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-900/10 flex flex-col gap-8">
+            <div ref={chartWrapperRef} className="w-full max-w-5xl bg-white p-4 sm:p-8 rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-900/10 flex flex-col gap-4 sm:gap-8">
            
            {/* Top Metrics Grid */}
            <div className="grid grid-cols-4 gap-6">

@@ -33,7 +33,7 @@ export default function AIControlCenter() {
                   <div>
                     <h4 className="font-bold text-slate-900">{rec.title}</h4>
                     <p className="text-sm text-slate-500 font-medium mt-1">{rec.desc}</p>
-                    <button className="mt-3 px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 shadow-sm group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-colors">
+                    <button onClick={() => alert("This action is not available in the demo.")} className="mt-3 px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 shadow-sm group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-colors">
                       Execute Recommendation
                     </button>
                   </div>
@@ -55,7 +55,7 @@ export default function AIControlCenter() {
                 <span className="text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 px-2 py-1 rounded-md">Critical</span>
               </div>
               <p className="text-sm text-slate-300 mb-4">Detected 400% increase in read requests to the Finance module from Tenant ID `tnt_892`.</p>
-              <button className="w-full py-2 bg-rose-500/20 hover:bg-rose-500/40 border border-rose-500/30 rounded-xl text-xs font-bold text-white transition-colors">Investigate Threat</button>
+              <button onClick={() => alert("This action is not available in the demo.")} className="w-full py-2 bg-rose-500/20 hover:bg-rose-500/40 border border-rose-500/30 rounded-xl text-xs font-bold text-white transition-colors">Investigate Threat</button>
             </div>
 
             <div className="p-4 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md">
@@ -64,7 +64,7 @@ export default function AIControlCenter() {
                 <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 px-2 py-1 rounded-md">Warning</span>
               </div>
               <p className="text-sm text-slate-300 mb-4">Total platform storage has reached 82%. AI predicts hitting 100% in 14 days based on current growth trajectory.</p>
-              <button className="w-full py-2 bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/30 rounded-xl text-xs font-bold text-white transition-colors">Auto-Scale Storage</button>
+              <button onClick={() => alert("This action is not available in the demo.")} className="w-full py-2 bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/30 rounded-xl text-xs font-bold text-white transition-colors">Auto-Scale Storage</button>
             </div>
           </div>
         </div>

@@ -50,7 +50,7 @@ export default function SecurityCenter() {
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-black text-slate-900 flex items-center gap-2"><Fingerprint className="text-slate-400" /> Platform Audit Log</h3>
-            <button className="text-xs font-bold text-indigo-600 hover:text-indigo-700">View All</button>
+            <button onClick={() => alert("This action is not available in the demo.")} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">View All</button>
           </div>
           <div className="space-y-4">
             {[
@@ -86,7 +86,7 @@ export default function SecurityCenter() {
                 <h4 className="font-bold">Require 2FA for all Super Admins</h4>
                 <p className="text-sm text-slate-400 mt-1">Enforce two-factor authentication.</p>
               </div>
-              <button className="w-12 h-6 bg-indigo-500 rounded-full relative"><span className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></span></button>
+              <button onClick={() => alert("This action is not available in the demo.")} className="w-12 h-6 bg-indigo-500 rounded-full relative"><span className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></span></button>
             </div>
             
             <div className="flex items-center justify-between p-4 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
@@ -94,7 +94,7 @@ export default function SecurityCenter() {
                 <h4 className="font-bold">Password Complexity Enforcement</h4>
                 <p className="text-sm text-slate-400 mt-1">Require 12 chars, symbols, and numbers.</p>
               </div>
-              <button className="w-12 h-6 bg-indigo-500 rounded-full relative"><span className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></span></button>
+              <button onClick={() => alert("This action is not available in the demo.")} className="w-12 h-6 bg-indigo-500 rounded-full relative"><span className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></span></button>
             </div>
 
             <div className="flex items-center justify-between p-4 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
@@ -102,7 +102,7 @@ export default function SecurityCenter() {
                 <h4 className="font-bold">Block Suspicious IPs Automatically</h4>
                 <p className="text-sm text-slate-400 mt-1">Uses AI threat intelligence database.</p>
               </div>
-              <button className="w-12 h-6 bg-slate-700 rounded-full relative"><span className="absolute left-1 top-1 w-4 h-4 bg-slate-400 rounded-full"></span></button>
+              <button onClick={() => alert("This action is not available in the demo.")} className="w-12 h-6 bg-slate-700 rounded-full relative"><span className="absolute left-1 top-1 w-4 h-4 bg-slate-400 rounded-full"></span></button>
             </div>
           </div>
         </div>

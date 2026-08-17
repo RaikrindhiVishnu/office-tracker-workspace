@@ -50,7 +50,7 @@ export default function BillingCenter({ companies, mrr }: { companies: any[], mr
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">Billing & Plans</h2>
           <p className="text-slate-500 text-sm mt-1 font-medium">Manage platform revenue, subscriptions, and invoices.</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold shadow-sm hover:bg-slate-800 transition-colors">
+        <button onClick={() => alert("This action is not available in the demo.")} className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold shadow-sm hover:bg-slate-800 transition-colors">
           <Download size={16} /> Export Financials
         </button>
       </div>

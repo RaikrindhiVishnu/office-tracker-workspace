@@ -165,7 +165,7 @@ export default function SuperAdminPage() {
                 <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-top-4 overflow-hidden">
                   <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <h3 className="font-bold text-slate-900">Notifications</h3>
-                    <button className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Mark all read</button>
+                    <button onClick={() => alert("This action is not available in the demo.")} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Mark all read</button>
                   </div>
                   <div className="max-h-96 overflow-y-auto">
                     {[1, 2, 3].map(i => (
@@ -208,10 +208,10 @@ export default function SuperAdminPage() {
                     <p className="text-sm font-bold text-slate-900">{userData?.name || "Super Admin"}</p>
                     <p className="text-xs text-slate-500">{userData?.email || "admin@officetracker.com"}</p>
                   </div>
-                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                  <button onClick={() => alert("This action is not available in the demo.")} className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
                     <Settings size={16} /> Account Settings
                   </button>
-                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                  <button onClick={() => alert("This action is not available in the demo.")} className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
                     <Shield size={16} /> Security & 2FA
                   </button>
                   <div className="h-px bg-slate-100 my-2"></div>

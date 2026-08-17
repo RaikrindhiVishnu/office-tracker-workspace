@@ -50,7 +50,7 @@ export default function Scene10Hero() {
         {Array.from({ length: 20 }).map((_, i) => (
           <div
             key={i}
-            className="absolute bg-indigo-500/30 rounded-full blur-xl"
+            className="absolute bg-white/10 rounded-full blur-xl"
             style={{
               width: (i * 17) % 100 + 50,
               height: (i * 23) % 100 + 50,
@@ -81,7 +81,7 @@ export default function Scene10Hero() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
           <Link
             href="/signup"
-            className="px-8 py-4 rounded-full bg-indigo-600 text-white font-bold text-lg hover:bg-indigo-700 transition-all shadow-[0_0_40px_rgba(79,70,229,0.4)] w-full sm:w-auto flex items-center justify-center gap-2 group"
+            className="px-8 py-4 rounded-full bg-white text-black font-bold text-lg hover:bg-white/90 transition-all shadow-[0_0_40px_rgba(255,255,255,0.4)] w-full sm:w-auto flex items-center justify-center gap-2 group"
           >
             Start 14-day free trial <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </Link>

@@ -116,7 +116,7 @@ export default function Scene12CinematicSequence() {
                {/* Continuous Dark Background (Stretches across all 3 sections) */}
                <div className="absolute inset-0 w-[300vw] h-full z-0 pointer-events-none bg-[#050505]">
                   <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] w-[300vw]" />
-                  <div className="absolute top-[-20%] left-[50vw] w-[50vw] h-[50vw] bg-indigo-500/10 rounded-full blur-[120px] mix-blend-screen" />
+                  <div className="absolute top-[-20%] left-[50vw] w-[50vw] h-[50vw] bg-white/10 rounded-full blur-[120px] mix-blend-screen" />
                   <div className="absolute bottom-[-20%] right-[50vw] w-[60vw] h-[60vw] bg-rose-500/10 rounded-full blur-[120px] mix-blend-screen" />
                   <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.5)_50%,rgba(0,0,0,0)_100%)] w-[300vw] opacity-30" />
                </div>
@@ -128,11 +128,11 @@ export default function Scene12CinematicSequence() {
 
                      {/* Item 1: Attendance Report */}
                      <div className="scattered-item-1 absolute w-[300px] h-[380px] bg-[#f8f9fa] shadow-2xl p-6 border border-white/10 rounded-sm transform origin-center">
-                        <h3 className="text-xl font-bold font-serif text-indigo-900 border-b border-indigo-900/20 pb-2 mb-4">Attendance Report</h3>
-                        <div className="w-full h-3 bg-indigo-900/10 rounded-full mb-3" />
-                        <div className="w-5/6 h-3 bg-indigo-900/10 rounded-full mb-3" />
-                        <div className="w-3/4 h-3 bg-indigo-900/10 rounded-full mb-8" />
-                        <div className="w-full h-24 bg-indigo-100 rounded-lg" />
+                        <h3 className="text-xl font-bold font-serif text-black border-b border-black/20 pb-2 mb-4">Attendance Report</h3>
+                        <div className="w-full h-3 bg-black/10 rounded-full mb-3" />
+                        <div className="w-5/6 h-3 bg-black/10 rounded-full mb-3" />
+                        <div className="w-3/4 h-3 bg-black/10 rounded-full mb-8" />
+                        <div className="w-full h-24 bg-black/5 rounded-lg" />
                      </div>
 
                      {/* Item 2: Photo */}
@@ -142,10 +142,10 @@ export default function Scene12CinematicSequence() {
 
                      {/* Item 3: Project Kanban Card */}
                      <div className="scattered-item-3 absolute w-[350px] bg-[#1e1e1e] shadow-2xl p-5 border border-white/10 rounded-xl transform origin-center">
-                        <h3 className="text-white font-bold mb-4 flex items-center gap-2"><span className="text-indigo-400">●</span> Website Redesign</h3>
+                        <h3 className="text-white font-bold mb-4 flex items-center gap-2"><span className="text-white">●</span> Website Redesign</h3>
                         <div className="bg-[#2a2a2a] p-3 rounded-lg mb-2">
                            <div className="text-white/80 text-sm mb-2">Design wireframes</div>
-                           <div className="flex justify-between items-center"><span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full">In Progress</span></div>
+                           <div className="flex justify-between items-center"><span className="text-[10px] bg-white/10 text-white/80 px-2 py-0.5 rounded-full">In Progress</span></div>
                         </div>
                      </div>
 
@@ -206,7 +206,7 @@ export default function Scene12CinematicSequence() {
                               <div className="grid grid-cols-3 gap-6">
                                  {[1, 2, 3, 4, 5, 6].map(i => (
                                     <div key={i} className="bg-[#111111]/5 rounded-xl border border-white/10 p-4 flex items-center gap-4">
-                                       <div className="w-12 h-12 rounded-full bg-indigo-500/30" />
+                                       <div className="w-12 h-12 rounded-full bg-white/10" />
                                        <div className="flex-1">
                                           <div className="w-full h-3 bg-[#111111]/20 rounded mb-2" />
                                           <div className="w-2/3 h-2 bg-[#111111]/10 rounded" />
@@ -225,9 +225,9 @@ export default function Scene12CinematicSequence() {
                   <div className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center transform-style-3d">
                      {/* 1. Analytics (Top Left) */}
                      <div className="floating-app absolute w-[350px] bg-black/80 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-6">
-                        <div className="text-white font-bold text-xl mb-6 flex items-center gap-3"><span className="text-indigo-400">📊</span> Analytics</div>
+                        <div className="text-white font-bold text-xl mb-6 flex items-center gap-3"><span className="text-white">📊</span> Analytics</div>
                         <div className="h-32 bg-[#111111]/5 rounded-xl flex items-end gap-2 p-3">
-                           {[40, 70, 45, 90, 60, 100].map((h, i) => <div key={i} className="flex-1 bg-indigo-500 rounded-sm" style={{ height: `${h}%` }} />)}
+                           {[40, 70, 45, 90, 60, 100].map((h, i) => <div key={i} className="flex-1 bg-white rounded-sm" style={{ height: `${h}%` }} />)}
                         </div>
                      </div>
 
@@ -239,11 +239,11 @@ export default function Scene12CinematicSequence() {
                      </div>
 
                      {/* 3. Team Calendar (Bottom Left) */}
-                     <div className="floating-app absolute w-[320px] bg-[#0f172a]/90 backdrop-blur-3xl border border-indigo-500/30 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-6">
+                     <div className="floating-app absolute w-[320px] bg-[#0f172a]/90 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-6">
                         <div className="text-white font-bold text-lg mb-4">Team Calendar</div>
                         <div className="grid grid-cols-4 gap-3">
                            {Array.from({ length: 12 }).map((_, i) => (
-                              <div key={i} className={`aspect-square rounded-xl border border-white/10 ${i === 3 || i === 7 ? 'bg-indigo-500' : 'bg-[#111111]/5'}`} />
+                              <div key={i} className={`aspect-square rounded-xl border border-white/10 ${i === 3 || i === 7 ? 'bg-white' : 'bg-[#111111]/5'}`} />
                            ))}
                         </div>
                      </div>
@@ -255,11 +255,11 @@ export default function Scene12CinematicSequence() {
                      </div>
 
                      {/* 5. Employee Profile (Far Left Center) */}
-                     <div className="floating-app absolute w-[260px] bg-[#1e293b]/90 backdrop-blur-3xl border border-blue-500/30 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-5 flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-full bg-[url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&q=80')] bg-cover border-2 border-blue-500/50" />
+                     <div className="floating-app absolute w-[260px] bg-[#1e293b]/90 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-5 flex items-center gap-4">
+                        <div className="w-14 h-14 rounded-full bg-[url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&q=80')] bg-cover border-2 border-white/10" />
                         <div>
                            <div className="text-white font-bold text-md">Alex Morgan</div>
-                           <div className="text-blue-300/80 text-sm">Senior Developer</div>
+                           <div className="text-white/80 text-sm">Senior Developer</div>
                         </div>
                      </div>
 
@@ -273,18 +273,18 @@ export default function Scene12CinematicSequence() {
                      </div>
 
                      {/* 7. Chat Bubble (Top Center) */}
-                     <div className="floating-app absolute w-[300px] bg-indigo-950/90 backdrop-blur-3xl border border-indigo-500/30 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-5">
+                     <div className="floating-app absolute w-[300px] bg-[#111111]/90 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-[0_40px_80px_rgba(0,0,0,0.9)] p-5">
                         <div className="flex items-center gap-3 mb-3">
-                           <div className="w-8 h-8 rounded-full bg-indigo-500/30 flex items-center justify-center text-sm">💬</div>
+                           <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">💬</div>
                            <span className="text-white font-bold text-sm">New Message</span>
                         </div>
-                        <div className="text-indigo-200/80 text-sm leading-relaxed">Hey team, the new dashboard designs are ready for review in Figma.</div>
+                        <div className="text-white/80 text-sm leading-relaxed">Hey team, the new dashboard designs are ready for review in Figma.</div>
                      </div>
 
                      {/* 8. Quick Action (Bottom Center) */}
-                     <div className="floating-app absolute w-[200px] bg-purple-950/90 backdrop-blur-3xl border border-purple-500/30 rounded-full shadow-[0_40px_80px_rgba(0,0,0,0.9)] py-3 px-6 flex items-center justify-between hover:bg-purple-900/90 transition-colors cursor-pointer">
+                     <div className="floating-app absolute w-[200px] bg-[#111111]/90 backdrop-blur-3xl border border-white/10 rounded-full shadow-[0_40px_80px_rgba(0,0,0,0.9)] py-3 px-6 flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer">
                         <span className="text-white font-semibold text-sm">Create Task</span>
-                        <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold shadow-lg">+</div>
+                        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold shadow-lg">+</div>
                      </div>
                   </div>
 

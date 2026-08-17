@@ -85,7 +85,9 @@ import {
   BarChart,
   Briefcase,
   MessageSquare,
-  Bell
+  Bell,
+  Bot,
+  Edit
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────
@@ -94,7 +96,7 @@ type ViewType =
   | "calendar" | "holidays" | "leave-history" | "leave-request"
   | "profile" | "help" | "projects" | "meet" | "regularization"
   | "tasks" | "team" | "reports" | "settings" | "payslips"
-  | "expenses" | "enhanced-leave" | "directory" | "appraisals" | "jobs" | "org-chart" | "policies" | "feedback" | "documents" | "advance-salary" | "purchase-requests" | "live-docs";
+  | "expenses" | "enhanced-leave" | "directory" | "appraisals" | "jobs" | "org-chart" | "policies" | "feedback" | "documents" | "advance-salary" | "purchase-requests" | "live-docs" | "ai-chat";
 
 type LeaveRequest = {
   id: string;
@@ -170,6 +172,8 @@ const getSidebarItems = (isLead: boolean): [ViewType, string, React.ReactNode][]
   ["enhanced-leave", "Apply Leave", <Palmtree key="enhanced-leave" className="w-5 h-5" />],
   ["regularization", "Regularization", <History key="regularization" className="w-5 h-5" />],
   ["documents", "Documents", <Folder key="documents" className="w-5 h-5" />],
+  ["live-docs", "Live Docs", <Edit key="live-docs" className="w-5 h-5" />],
+  ["ai-chat", "AI Assistant", <Bot key="ai-chat" className="w-5 h-5" />],
   ["profile", "Profile", <User key="profile" className="w-5 h-5" />],
   ["help", "Help", <HelpCircle key="help" className="w-5 h-5" />],
 ];
@@ -666,6 +670,8 @@ export default function ZohoStyleEmployeeDashboard() {
             {activeView === "advance-salary" && <AdvanceSalaryView user={user} />}
             {activeView === "regularization" && <RegularizationView user={{ ...user, ...userData }} />}
             {activeView === "documents" && <DocumentVaultView />}
+            {activeView === "live-docs" && <DocumentEditor />}
+            {activeView === "ai-chat" && <AIChatBot />}
             {activeView === "profile" && <EnhancedProfileView />}
             {activeView === "help" && <HelpView />}
 

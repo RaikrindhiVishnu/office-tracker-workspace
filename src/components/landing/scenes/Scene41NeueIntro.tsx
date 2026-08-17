@@ -64,7 +64,7 @@ export default function Scene41NeueIntro() {
   }, []);
 
   return (
-    <section ref={containerRef} className="w-full min-h-screen bg-[#111111] text-[#F4F4F4] overflow-hidden font-sans relative pt-6">
+    <section ref={containerRef} className="w-full min-h-screen bg-[#0a0a0a] text-[#F4F4F4] overflow-hidden font-sans relative pt-6">
       
 
       <div className="flex flex-col lg:flex-row min-h-screen pt-24">

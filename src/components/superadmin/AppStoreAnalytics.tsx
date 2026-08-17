@@ -88,7 +88,7 @@ export default function AppStoreAnalytics({ companies }: { companies: any[] }) {
             </div>
             <h4 className="font-bold text-lg text-white mb-2">Projects & Tasks V2</h4>
             <p className="text-sm text-indigo-100 mb-6">The new Agile Boards feature is now available. Recommend this update to the 4 companies not currently using it.</p>
-            <button className="w-full py-2.5 bg-white text-indigo-900 font-bold rounded-xl text-sm hover:bg-indigo-50 transition-colors">
+            <button onClick={() => alert("This action is not available in the demo.")} className="w-full py-2.5 bg-white text-indigo-900 font-bold rounded-xl text-sm hover:bg-indigo-50 transition-colors">
               Broadcast Announcment
             </button>
           </div>

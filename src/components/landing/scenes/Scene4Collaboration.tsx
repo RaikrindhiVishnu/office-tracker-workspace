@@ -53,7 +53,7 @@ export default function Scene4Collaboration() {
           <div className="absolute bottom-[10%] right-[10%] w-[35vw] h-[35vw] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
 
           {/* MAIN GRID CONTENT */}
-          <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center px-8 z-10">
+          <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-center px-4 sm:px-8 z-10">
             
             {/* LEFT SIDE: 3D UI ASSEMBLY */}
             <div className="relative h-[600px] flex items-center justify-center transform-style-3d">

@@ -126,7 +126,7 @@ export default function TenantDetailView({ company, onBack }: { company: any, on
           <div className="bg-rose-50 border border-rose-100 rounded-3xl p-6">
             <h3 className="font-black text-rose-900 mb-2 flex items-center gap-2"><ShieldAlert size={18} /> Danger Zone</h3>
             <p className="text-xs text-rose-700 font-medium mb-4">Suspending this workspace will immediately block all user access.</p>
-            <button className="w-full py-2.5 bg-white border border-rose-200 text-rose-600 font-bold rounded-xl text-sm shadow-sm hover:bg-rose-100 transition-colors">
+            <button onClick={() => alert("This action is not available in the demo.")} className="w-full py-2.5 bg-white border border-rose-200 text-rose-600 font-bold rounded-xl text-sm shadow-sm hover:bg-rose-100 transition-colors">
               Suspend Workspace
             </button>
           </div>

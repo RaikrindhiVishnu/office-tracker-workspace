@@ -130,7 +130,7 @@ export default function InvitationsManager({ companies }: { companies: any[] }) 
             )}
 
             <div className="pt-4 flex justify-end">
-              <button
+              <button onClick={() => alert("This action is not available in the demo.")}
                 type="submit"
                 disabled={status === "loading" || companies.length === 0}
                 className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"

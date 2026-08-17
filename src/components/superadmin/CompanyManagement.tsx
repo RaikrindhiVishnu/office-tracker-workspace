@@ -74,7 +74,7 @@ export default function CompanyManagement({ companies }: { companies: any[] }) {
             <option value="cancelled">Cancelled</option>
           </select>
           
-          <button className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-100 transition-colors">
+          <button onClick={() => alert("This action is not available in the demo.")} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-100 transition-colors">
             <ArrowDownToLine size={16} /> Export CSV
           </button>
         </div>
@@ -214,9 +214,9 @@ export default function CompanyManagement({ companies }: { companies: any[] }) {
         <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div className="text-xs font-bold text-slate-500">Showing 1 to {filteredCompanies.length} of {filteredCompanies.length} entries</div>
           <div className="flex items-center gap-1">
-            <button className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-400 text-xs font-bold" disabled>Prev</button>
-            <button className="px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-bold">1</button>
-            <button className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold">Next</button>
+            <button onClick={() => alert("This action is not available in the demo.")} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-400 text-xs font-bold" disabled>Prev</button>
+            <button onClick={() => alert("This action is not available in the demo.")} className="px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-bold">1</button>
+            <button onClick={() => alert("This action is not available in the demo.")} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold">Next</button>
           </div>
         </div>
       </div>

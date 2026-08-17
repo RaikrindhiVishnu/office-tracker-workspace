@@ -75,7 +75,7 @@ export default function Scene9Growth() {
              </p>
           </div>
 
-          <div className="relative w-full max-w-5xl h-[400px] flex items-center justify-center z-10">
+          <div className="relative w-full max-w-5xl h-[200px] sm:h-[300px] lg:h-[400px] flex items-center justify-center z-10 px-4">
              
              {/* Small Office (Start) */}
              <div ref={building1Ref} className="absolute inset-0 m-auto w-32 h-40 bg-[#111111] border-2 border-white/10 rounded-t-lg flex items-center justify-center shadow-2xl">
@@ -128,7 +128,7 @@ export default function Scene9Growth() {
                { label: "Uptime", icon: <Activity />, suffix: "%", target: 99.9 },
                { label: "Records Logged", icon: <ShieldCheck />, suffix: "M+", target: 1 }
              ].map((stat, i) => (
-               <div key={i} ref={(el) => { if (el) statsRefs.current[i] = el; }} className="bg-[#111111]/90 backdrop-blur-xl p-6 rounded-3xl border border-white/10 flex flex-col items-center min-w-[220px] shadow-2xl">
+               <div key={i} ref={(el) => { if (el) statsRefs.current[i] = el; }} className="bg-[#111111]/90 backdrop-blur-xl p-3 sm:p-6 rounded-2xl lg:rounded-3xl border border-white/10 flex flex-col items-center w-[calc(50%-6px)] sm:min-w-[180px] lg:min-w-[220px] shadow-2xl">
                   <div className="text-indigo-400 mb-3 bg-indigo-500/10 p-3 rounded-full border border-indigo-500/20">{stat.icon}</div>
                   <div className="text-4xl font-black text-white flex items-end tracking-tighter">
                      <span ref={(el) => { if (el) counterRefs.current[i] = el; }}>0</span>

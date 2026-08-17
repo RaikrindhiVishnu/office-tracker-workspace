@@ -14,21 +14,46 @@ export default function Scene31BentoGrid() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Robust fade up animation for the grid items using fromTo
-      gsap.fromTo(".bento-item", 
-        { y: 100, opacity: 0 },
+      // Header Animation (fade up once)
+      gsap.fromTo(".bento-header", 
+        { y: 50, opacity: 0 },
         {
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 85%", // Trigger slightly later so it definitely catches
+            start: "top 85%",
           },
           y: 0,
           opacity: 1,
-          duration: 1,
-          stagger: 0.1,
-          ease: "power3.out"
+          duration: 1.2,
+          ease: "power4.out"
         }
       );
+
+      // World-class scrub animation for each bento item
+      const items = gsap.utils.toArray<HTMLElement>(".bento-item");
+      items.forEach((item) => {
+        gsap.fromTo(item, 
+          { 
+            y: 100, 
+            opacity: 0.1, 
+            scale: 0.9,
+            filter: "blur(12px)" 
+          },
+          {
+            scrollTrigger: {
+              trigger: item,
+              start: "top 95%", // starts animating when top of item hits 95% of viewport
+              end: "center 60%", // finishes when center of item hits 60% of viewport
+              scrub: 1.5, // beautifully smooth 1.5s lag
+            },
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            filter: "blur(0px)",
+            ease: "power2.out"
+          }
+        );
+      });
     }, containerRef);
 
     return () => ctx.revert();
@@ -43,7 +68,7 @@ export default function Scene31BentoGrid() {
       <div className="max-w-[1400px] mx-auto relative z-10">
         
         {/* Header */}
-        <div className="text-center mb-20 bento-item">
+        <div className="text-center mb-20 bento-header">
           <h2 className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
             Beautiful, flexible modules <br className="hidden md:block"/>
             <span className="text-white relative inline-block">
@@ -59,97 +84,74 @@ export default function Scene31BentoGrid() {
         <div className="grid grid-cols-1 md:grid-cols-3 md:auto-rows-[400px] gap-6">
           
           {/* Card 1: Team Collaboration (Large - spans 2 cols) */}
-          <div className="bento-item md:col-span-2 md:row-span-1 bg-[#111111]/5 rounded-3xl border border-white/10 overflow-hidden relative group hover:border-white/30 transition-all duration-500 hover:bg-[#111111]/10">
-             <div className="p-10 h-full flex flex-col">
-                <div className="flex-1 flex items-center justify-center relative">
-                   {/* Abstract visual for collaboration */}
-                   <div className="w-[300px] h-[150px] bg-black/50 backdrop-blur-xl border border-white/20 rounded-2xl flex items-center justify-center gap-4 relative z-10 shadow-2xl group-hover:scale-105 transition-transform duration-500">
-                     <div className="w-16 h-16 rounded-full bg-[url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200')] bg-cover border border-white/30 grayscale hover:grayscale-0 transition-all duration-500" />
-                     <div className="w-20 h-20 rounded-full bg-[url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200')] bg-cover border border-white/50 z-10 scale-110 grayscale hover:grayscale-0 transition-all duration-500" />
-                     <div className="w-16 h-16 rounded-full bg-[url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200')] bg-cover border border-white/30 grayscale hover:grayscale-0 transition-all duration-500" />
-                   </div>
-                </div>
-                <div className="mt-auto relative z-20">
+          <div className="bento-item md:col-span-2 md:row-span-1 rounded-[2rem] overflow-hidden relative group hover:border-white/30 transition-all duration-700 shadow-2xl">
+             <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.5s] ease-out group-hover:scale-110" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2940&auto=format&fit=crop')" }} />
+             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-700" />
+             <div className="absolute inset-0 bg-indigo-600/20 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700" />
+             <div className="p-6 md:p-10 h-full flex flex-col relative z-20 justify-end">
+                <div className="mt-auto bg-black/60 backdrop-blur-xl border border-white/20 p-8 rounded-[1.5rem] shadow-2xl">
                    <div className="flex items-center gap-3 mb-3">
-                     <span className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white text-xs font-mono">01</span>
-                     <h3 className="text-2xl font-bold text-white flex items-center gap-2"><Users className="w-5 h-5 text-white/70"/> Seamless Collaboration</h3>
+                     <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-black shadow-lg">01</span>
+                     <h3 className="text-3xl font-black text-white tracking-tight">Seamless Collaboration</h3>
                    </div>
-                   <p className="text-white/60 text-lg max-w-md">Connect your entire workforce instantly. Share reports, assign tasks, and communicate in real-time without leaving the platform.</p>
+                   <p className="text-white/90 text-lg max-w-lg font-medium leading-relaxed">Connect your entire workforce instantly. Share reports, assign tasks, and communicate in real-time without leaving the platform.</p>
                 </div>
              </div>
           </div>
 
           {/* Card 2: Privacy (Small - 1 col) */}
-          <div className="bento-item md:col-span-1 md:row-span-1 bg-[#111111]/5 rounded-3xl border border-white/10 overflow-hidden relative group hover:border-white/30 transition-all duration-500 hover:bg-[#111111]/10">
-             <div className="p-10 h-full flex flex-col">
-                <div className="flex-1 flex items-center justify-center">
-                   <div className="w-32 h-32 bg-black border border-white/20 rounded-3xl flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
-                      <ShieldCheck className="w-16 h-16 text-white" />
-                   </div>
-                </div>
-                <div className="mt-auto">
+          <div className="bento-item md:col-span-1 md:row-span-1 rounded-[2rem] overflow-hidden relative group hover:border-white/30 transition-all duration-700 shadow-2xl">
+             <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.5s] ease-out group-hover:scale-110" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2940&auto=format&fit=crop')" }} />
+             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-700" />
+             <div className="absolute inset-0 bg-emerald-600/20 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700" />
+             <div className="p-6 md:p-10 h-full flex flex-col relative z-20 justify-end">
+                <div className="mt-auto bg-black/60 backdrop-blur-xl border border-white/20 p-8 rounded-[1.5rem] shadow-2xl">
                    <div className="flex items-center gap-3 mb-3">
-                     <span className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white text-xs font-mono">02</span>
-                     <h3 className="text-2xl font-bold text-white">Bank-Grade Privacy</h3>
+                     <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-black shadow-lg">02</span>
+                     <h3 className="text-2xl font-black text-white tracking-tight">Bank-Grade Privacy</h3>
                    </div>
-                   <p className="text-white/60">Your data stays yours. End-to-end encryption ensures total privacy.</p>
+                   <p className="text-white/90 font-medium">Your data stays yours. End-to-end encryption ensures total privacy.</p>
                 </div>
              </div>
           </div>
 
           {/* Card 3: Audit Logs (Small - 1 col) */}
-          <div className="bento-item md:col-span-1 md:row-span-1 bg-[#111111]/5 rounded-3xl border border-white/10 overflow-hidden relative group hover:border-white/30 transition-all duration-500 hover:bg-[#111111]/10">
-             <div className="p-10 h-full flex flex-col">
-                <div className="flex-1 flex items-center justify-center relative">
-                   <div className="w-32 h-32 relative group-hover:-translate-y-2 transition-transform duration-500">
-                     <div className="absolute inset-0 bg-[#111] border border-white/10 rounded-xl shadow-xl transform rotate-6 translate-x-4 opacity-50" />
-                     <div className="absolute inset-0 bg-[#222] border border-white/20 rounded-xl shadow-xl transform rotate-3 translate-x-2 opacity-80" />
-                     <div className="absolute inset-0 bg-black border border-white/40 rounded-xl shadow-xl flex items-center justify-center backdrop-blur-sm">
-                        <History className="w-12 h-12 text-white" />
-                     </div>
-                   </div>
-                </div>
-                <div className="mt-auto">
+          <div className="bento-item md:col-span-1 md:row-span-1 rounded-[2rem] overflow-hidden relative group hover:border-white/30 transition-all duration-700 shadow-2xl">
+             <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.5s] ease-out group-hover:scale-110" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1618044733300-9472054094ee?q=80&w=2942&auto=format&fit=crop')" }} />
+             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-700" />
+             <div className="absolute inset-0 bg-rose-600/20 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700" />
+             <div className="p-6 md:p-10 h-full flex flex-col relative z-20 justify-end">
+                <div className="mt-auto bg-black/60 backdrop-blur-xl border border-white/20 p-8 rounded-[1.5rem] shadow-2xl">
                    <div className="flex items-center gap-3 mb-3">
-                     <span className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white text-xs font-mono">03</span>
-                     <h3 className="text-2xl font-bold text-white">Version History</h3>
+                     <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-black shadow-lg">03</span>
+                     <h3 className="text-2xl font-black text-white tracking-tight">Version History</h3>
                    </div>
-                   <p className="text-white/60">Never lose a change. Track exactly who modified what.</p>
+                   <p className="text-white/90 font-medium">Never lose a change. Track exactly who modified what.</p>
                 </div>
              </div>
           </div>
 
           {/* Card 4: AI & Mobile (Large - spans 2 cols) */}
-          <div className="bento-item md:col-span-2 md:row-span-1 bg-[#111111]/5 rounded-3xl border border-white/10 overflow-hidden relative group hover:border-white/30 transition-all duration-500 hover:bg-[#111111]/10">
-             <div className="p-10 h-full flex flex-col md:flex-row items-center justify-between gap-10">
-                <div className="flex-1">
+          <div className="bento-item md:col-span-2 md:row-span-1 rounded-[2rem] overflow-hidden relative group hover:border-white/30 transition-all duration-700 shadow-2xl">
+             <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.5s] ease-out group-hover:scale-110" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?q=80&w=2940&auto=format&fit=crop')" }} />
+             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-700" />
+             <div className="absolute inset-0 bg-purple-600/20 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700" />
+             
+             <div className="p-6 md:p-10 h-full flex flex-col md:flex-row items-end justify-between gap-10 relative z-20">
+                <div className="w-full bg-black/60 backdrop-blur-xl border border-white/20 p-8 rounded-[1.5rem] shadow-2xl">
                    <div className="flex items-center gap-3 mb-4">
-                     <span className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white text-xs font-mono">04</span>
-                     <h3 className="text-3xl font-bold text-white flex items-center gap-2"><Sparkles className="w-6 h-6 text-white"/> Always in Sync</h3>
+                     <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-black shadow-lg">04</span>
+                     <h3 className="text-3xl font-black text-white tracking-tight">Always in Sync</h3>
                    </div>
-                   <p className="text-white/60 text-lg mb-6 max-w-md">Access your entire workspace from your desktop or phone. Real-time syncing guarantees you have the latest data wherever you go.</p>
+                   <p className="text-white/90 text-lg mb-6 max-w-md font-medium leading-relaxed">Access your entire workspace from your desktop or phone. Real-time syncing guarantees you have the latest data wherever you go.</p>
                    
-                   <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-2 bg-black border border-white/20 px-4 py-2 rounded-full text-white text-sm hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+                   <div className="flex flex-wrap items-center gap-4">
+                     <div className="flex items-center gap-2 bg-white/10 border border-white/20 px-5 py-2.5 rounded-full text-white font-bold text-sm hover:bg-white/20 transition-colors cursor-pointer shadow-lg">
                        <Smartphone className="w-4 h-4" /> iOS App
                      </div>
-                     <div className="flex items-center gap-2 bg-black border border-white/20 px-4 py-2 rounded-full text-white text-sm hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+                     <div className="flex items-center gap-2 bg-white/10 border border-white/20 px-5 py-2.5 rounded-full text-white font-bold text-sm hover:bg-white/20 transition-colors cursor-pointer shadow-lg">
                        <Fingerprint className="w-4 h-4" /> Face ID
                      </div>
-                   </div>
-                </div>
-                
-                {/* Abstract Visual */}
-                <div className="w-[250px] h-[250px] relative flex-shrink-0 group-hover:scale-105 transition-transform duration-700">
-                   <div className="absolute right-10 bottom-10 w-48 h-64 bg-black border-2 border-white/20 rounded-3xl shadow-2xl z-10 overflow-hidden">
-                      <div className="w-full h-8 border-b border-white/10 flex items-center justify-center">
-                         <div className="w-12 h-1 bg-[#111111]/20 rounded-full" />
-                      </div>
-                      <div className="p-4 flex flex-col gap-3 mt-2">
-                         <div className="w-full h-10 bg-[#111111]/10 rounded-lg" />
-                         <div className="w-3/4 h-10 bg-[#111111]/20 rounded-lg" />
-                         <div className="w-full h-24 bg-[#111111]/5 border border-white/10 rounded-lg" />
-                      </div>
                    </div>
                 </div>
              </div>

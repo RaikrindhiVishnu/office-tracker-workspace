@@ -12,7 +12,7 @@ export default function PlatformSettings() {
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">Platform Settings</h2>
           <p className="text-slate-500 text-sm mt-1 font-medium">Configure global OS parameters, integrations, and environment variables.</p>
         </div>
-        <button className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-sm hover:bg-indigo-700 transition-colors">
+        <button onClick={() => alert("This action is not available in the demo.")} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-sm hover:bg-indigo-700 transition-colors">
           <Save size={18} /> Save Global Config
         </button>
       </div>
@@ -28,7 +28,7 @@ export default function PlatformSettings() {
             { id: 'security', label: 'Security & Auth', icon: Shield, active: false },
             { id: 'notifications', label: 'System Notifications', icon: Bell, active: false },
           ].map((item) => (
-            <button key={item.id} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-colors ${item.active ? 'bg-white shadow-sm border border-slate-200 text-indigo-600' : 'text-slate-500 hover:bg-white/50 hover:text-slate-900'}`}>
+            <button onClick={() => alert("This action is not available in the demo.")} key={item.id} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-colors ${item.active ? 'bg-white shadow-sm border border-slate-200 text-indigo-600' : 'text-slate-500 hover:bg-white/50 hover:text-slate-900'}`}>
               <item.icon size={18} /> {item.label}
             </button>
           ))}
@@ -56,7 +56,7 @@ export default function PlatformSettings() {
                   <div className="font-bold text-slate-800 text-sm">Enable Global Maintenance Mode</div>
                   <div className="text-xs text-slate-500 font-medium mt-1">Prevents all non-Super Admin users from logging into the platform.</div>
                 </div>
-                <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors focus:outline-none">
+                <button onClick={() => alert("This action is not available in the demo.")} className="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors focus:outline-none">
                   <span className="translate-x-1 inline-block h-4 w-4 transform rounded-full bg-white transition-transform" />
                 </button>
               </div>
@@ -69,7 +69,7 @@ export default function PlatformSettings() {
                   <div className="font-bold text-slate-800 text-sm">Allow Self-Serve Registration</div>
                   <div className="text-xs text-slate-500 font-medium mt-1">If disabled, new tenants can only be created manually by a Super Admin.</div>
                 </div>
-                <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors focus:outline-none">
+                <button onClick={() => alert("This action is not available in the demo.")} className="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors focus:outline-none">
                   <span className="translate-x-6 inline-block h-4 w-4 transform rounded-full bg-white transition-transform" />
                 </button>
               </div>

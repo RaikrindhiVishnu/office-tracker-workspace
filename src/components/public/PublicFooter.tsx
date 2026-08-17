@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Building2, Twitter, Linkedin, Github, Instagram } from "lucide-react";
 
 export default function PublicFooter() {
@@ -8,9 +9,7 @@ export default function PublicFooter() {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 md:gap-12 mb-16">
           <div className="col-span-2 md:col-span-2">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20">
-                <Building2 size={24} />
-              </div>
+              <Image src="/logo.png" alt="Office Tracker Logo" width={40} height={40} className="rounded-xl object-cover shadow-lg shadow-indigo-500/20" />
               <span className="font-black text-white text-2xl tracking-tight">Office Tracker</span>
             </div>
             <p className="text-slate-400 mb-8 max-w-xs leading-relaxed">
@@ -79,7 +78,7 @@ export default function PublicFooter() {
         </div>
         
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
-          <p className="text-sm font-medium">© {new Date().getFullYear()} Office Tracker One Inc. All rights reserved.</p>
+          <p className="text-sm font-medium">© {new Date().getFullYear()} Office Tracker Inc. All rights reserved.</p>
           <div className="flex gap-6 text-sm font-medium items-center">
             <div className="flex items-center gap-2 border-r border-slate-800 pr-6">
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>

@@ -49,35 +49,36 @@ export default function LandingPage() {
       <PublicNavbar />
 
       {/* ── Hero Section ── */}
-      <section className="relative pt-24 pb-20 lg:pt-32 lg:pb-32">
-        {/* Background Gradients */}
-        <div className="absolute top-0 inset-x-0 h-[800px] pointer-events-none -z-10">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-full bg-gradient-to-b from-indigo-100/80 via-purple-50/50 to-transparent blur-3xl rounded-full" />
-        </div>
+      <section
+        className="relative pt-24 pb-20 lg:pt-32 lg:pb-32 bg-cover bg-center bg-no-repeat bg-fixed"
+        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop')" }}
+      >
+        {/* Dark Overlay to make white text pop */}
+        <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-[2px]"></div>
 
-        <div className="max-w-7xl mx-auto px-6 text-center">
+        <div className="max-w-7xl mx-auto px-6 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-indigo-100 text-indigo-700 text-sm font-bold shadow-sm mb-8">
-              <Zap size={16} className="fill-indigo-700" />
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-bold shadow-sm mb-8 backdrop-blur-sm">
+              <Zap size={16} className="fill-indigo-400 text-indigo-400" />
               The Next-Gen HR Platform
             </span>
           </motion.div>
 
           <motion.h1
-            className="text-5xl lg:text-7xl font-black text-slate-900 tracking-tight leading-[1.1] mb-8 max-w-4xl mx-auto"
+            className="text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1] mb-8 max-w-5xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            Manage your entire company in <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">one workspace</span>
+            Manage your entire company <br className="hidden sm:block" />in <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">one workspace</span>
           </motion.h1>
 
           <motion.p
-            className="text-lg lg:text-xl text-slate-600 mb-10 max-w-2xl mx-auto font-medium leading-relaxed"
+            className="text-lg lg:text-xl text-slate-300 mb-10 max-w-2xl mx-auto font-medium leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
@@ -93,37 +94,38 @@ export default function LandingPage() {
           >
             <Link
               href="/signup"
-              className="px-8 py-4 rounded-full bg-indigo-600 text-white font-bold text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-600/20 hover:shadow-indigo-600/40 w-full sm:w-auto"
+              className="px-8 py-4 rounded-full bg-indigo-600 text-white font-bold text-lg hover:bg-indigo-500 transition-all shadow-xl shadow-indigo-600/20 hover:shadow-indigo-500/40 w-full sm:w-auto"
             >
               Start 14-day free trial
             </Link>
             <Link
               href="/tour"
-              className="px-8 py-4 rounded-full bg-white text-indigo-600 font-bold text-lg border-2 border-indigo-100 hover:border-indigo-200 hover:bg-indigo-50 transition-all w-full sm:w-auto flex items-center justify-center gap-2"
+              className="px-8 py-4 rounded-full bg-white/10 text-white font-bold text-lg border border-white/20 hover:bg-white/20 backdrop-blur-sm transition-all w-full sm:w-auto flex items-center justify-center gap-2"
             >
               Watch Product Tour ✨
             </Link>
             <Link
               href="/contact"
-              className="px-8 py-4 rounded-full bg-white text-slate-700 font-bold text-lg border border-slate-200 hover:bg-slate-50 transition-all w-full sm:w-auto hidden md:block"
+              className="px-8 py-4 rounded-full bg-white/5 text-slate-300 font-bold text-lg border border-white/10 hover:bg-white/10 backdrop-blur-sm transition-all w-full sm:w-auto hidden md:block"
             >
               Book a demo
             </Link>
           </motion.div>
 
           <motion.p
-            className="mt-6 text-sm text-slate-500 font-medium"
+            className="mt-6 text-sm text-slate-400 font-medium"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             No credit card required • Cancel anytime
           </motion.p>
+        </div>
 
-          {/* Dashboard Preview Mockup & Points */}
-        </div> {/* Close the text-center max-w-7xl container early */}
-
-        <div className="mt-24 lg:mt-32 max-w-7xl mx-auto w-full px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center text-left relative z-10 pb-10">
+        {/* ── Features Overview Section ── */}
+      </section>
+      <section className="relative py-24 lg:py-32 bg-slate-50 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto w-full px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center text-left relative z-10 pb-10">
           <motion.div
             className="relative w-full"
             initial={{ opacity: 0, x: -40 }}
@@ -131,111 +133,25 @@ export default function LandingPage() {
             transition={{ duration: 0.8, delay: 0.5, type: "spring", bounce: 0.4 }}
           >
             <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-slate-100 h-[500px] flex shadow-2xl shadow-slate-900/10">
-              <div className="absolute inset-0 bg-gradient-to-br from-white to-slate-50/50" />
-
-              {/* Rich Coded UI Mockup inside */}
-              <div className="relative w-16 sm:w-48 bg-white border-r border-slate-100 p-3 sm:p-5 flex flex-col z-10 shrink-0">
-                <div className="flex items-center gap-3 mb-8 sm:mb-10 overflow-hidden">
-                  <div className="w-8 h-8 shrink-0 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/30"><Building2 size={16} /></div>
-                  <span className="font-black text-slate-900 text-lg tracking-tight hidden sm:block">Nexus HR</span>
-                </div>
-                <div className="space-y-1.5 mb-8">
-                  <div className="px-3 py-2 sm:px-4 sm:py-2.5 bg-indigo-50/80 text-indigo-700 rounded-xl font-bold flex items-center justify-center sm:justify-start gap-3 shadow-sm border border-indigo-100/50">
-                    <BarChart3 size={18} /> <span className="hidden sm:block">Dashboard</span>
-                  </div>
-                  <div className="px-3 py-2 sm:px-4 sm:py-2.5 text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl font-semibold flex items-center justify-center sm:justify-start gap-3 cursor-pointer transition-colors">
-                    <Users size={18} /> <span className="hidden sm:block">Employees</span>
-                  </div>
-                  <div className="px-3 py-2 sm:px-4 sm:py-2.5 text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-xl font-semibold flex items-center justify-center sm:justify-start gap-3 cursor-pointer transition-colors">
-                    <CalendarDays size={18} /> <span className="hidden sm:block">Time Off</span>
-                  </div>
-                </div>
-                <div className="mt-auto hidden sm:block">
-                  <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-4 rounded-xl text-white shadow-lg shadow-indigo-500/20 relative overflow-hidden">
-                    <h4 className="font-bold mb-1 text-xs relative z-10">Pro Plan</h4>
-                    <p className="text-[10px] text-indigo-100 mb-3 opacity-90 relative z-10 leading-tight">Unlock payroll.</p>
-                    <button className="w-full py-1.5 bg-white text-indigo-600 hover:bg-slate-50 rounded-md text-[10px] font-black shadow-sm transition-colors relative z-10">View Plans</button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Main Content Area */}
-              <div className="relative flex-1 p-4 sm:p-6 flex flex-col z-10 overflow-y-auto bg-slate-50/30 custom-scrollbar">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white/80 backdrop-blur-sm p-3 sm:p-4 rounded-xl border border-slate-100 shadow-sm">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">Good Morning! 👋</h2>
-                    <p className="text-xs sm:text-sm text-slate-500 font-semibold">Here's your summary.</p>
-                  </div>
-                  <div className="flex gap-2 sm:gap-3 items-center self-start sm:self-auto">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-md flex items-center justify-center text-white font-bold text-sm border-2 border-white">
-                      SJ
-                    </div>
-                  </div>
-                </div>
-
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100 relative overflow-hidden group">
-                    <div className="relative z-10">
-                      <div className="text-xs font-bold text-slate-500 mb-1 flex items-center gap-1.5"><Users size={14} className="text-indigo-500" /> Employees</div>
-                      <div className="flex items-end gap-2">
-                        <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">142</span>
-                        <span className="text-[10px] font-black text-emerald-600 mb-1 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100/50">+4</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100 relative overflow-hidden group">
-                    <div className="relative z-10">
-                      <div className="text-xs font-bold text-slate-500 mb-1 flex items-center gap-1.5"><CheckSquare size={14} className="text-amber-500" /> Approvals</div>
-                      <div className="flex items-end gap-2">
-                        <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">5</span>
-                        <span className="text-[10px] font-black text-amber-600 mb-1 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100/50">action</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Chart */}
-                <div className="flex-1 bg-white rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col min-h-[160px]">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">Attendance</h3>
-                  </div>
-                  <div className="flex-1 flex items-end justify-between gap-2 sm:gap-4">
-                    {[
-                      { day: "M", val: 85, color: "bg-indigo-100" },
-                      { day: "T", val: 92, color: "bg-indigo-200" },
-                      { day: "W", val: 100, color: "bg-indigo-500 shadow-md shadow-indigo-500/20" },
-                      { day: "T", val: 88, color: "bg-indigo-200" },
-                      { day: "F", val: 75, color: "bg-indigo-100" }
-                    ].map((bar, i) => (
-                      <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                        <div className="w-full relative h-24 sm:h-32 bg-slate-50/50 rounded-t-lg overflow-hidden flex flex-col justify-end border-b border-slate-100">
-                          <motion.div
-                            initial={{ height: 0 }}
-                            whileInView={{ height: `${bar.val}%` }}
-                            transition={{ duration: 1, delay: i * 0.1, type: "spring", bounce: 0.2 }}
-                            className={`w-full rounded-t-lg ${bar.color}`}
-                          />
-                        </div>
-                        <span className="text-[10px] font-black text-slate-400">{bar.day}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <img 
+                src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop" 
+                alt="Office Tracker Dashboard Preview" 
+                className="w-full h-full object-cover relative z-10 hover:scale-105 transition-transform duration-700" 
+              />
             </div>
           </motion.div>
 
           <motion.div
-            className="space-y-8"
+            className="space-y-12"
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.6, type: "spring", bounce: 0.4 }}
           >
-            <h3 className="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-[1.15]">
-              Everything you need to <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">manage your team</span>
-            </h3>
+            <div>
+              <h3 className="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-[1.15]">
+                Everything you need to <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">manage your team</span>
+              </h3>
+            </div>
 
             <ul className="space-y-6">
               {[
@@ -762,13 +678,7 @@ export default function LandingPage() {
       {/* ── Final CTA ── */}
       <section className="py-32 relative overflow-hidden bg-blue-50 border-y border-blue-100">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03]"></div>
-        <motion.div
-          className="max-w-4xl mx-auto px-6 text-center relative z-10"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: "-100px" }}
-        >
+        <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
           <h2 className="text-4xl lg:text-6xl font-black text-slate-900 mb-8 tracking-tight">Ready to transform your workplace?</h2>
           <p className="text-xl text-slate-600 mb-12 max-w-2xl mx-auto leading-relaxed">Join thousands of companies using Office Tracker One to manage their teams effortlessly.</p>
           <Link
@@ -777,7 +687,7 @@ export default function LandingPage() {
           >
             Get Started for Free
           </Link>
-        </motion.div>
+        </div>
       </section>
 
       <PublicFooter />

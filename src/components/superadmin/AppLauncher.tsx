@@ -74,7 +74,7 @@ export default function AppLauncher({ isOpen, onClose }: { isOpen: boolean, onCl
                   <div>
                     <h4 className="font-bold text-slate-900">Office Tracker</h4>
                     <p className="text-xs text-slate-500 font-medium mt-1">Enterprise HR, attendance & tasks.</p>
-                    <button className="text-xs font-bold text-indigo-600 mt-2 hover:text-indigo-700">Try it for free</button>
+                    <button onClick={() => alert("This action is not available in the demo.")} className="text-xs font-bold text-indigo-600 mt-2 hover:text-indigo-700">Try it for free</button>
                   </div>
                 </div>
               </div>
@@ -85,7 +85,7 @@ export default function AppLauncher({ isOpen, onClose }: { isOpen: boolean, onCl
                   <h4 className="font-black text-slate-900 mt-1 text-base leading-tight group-hover:text-rose-700 transition-colors">
                     Bridge the gap from idea to action with Office Tasks
                   </h4>
-                  <button className="text-xs font-bold text-rose-600 mt-3 group-hover:text-rose-700">Learn how</button>
+                  <button onClick={() => alert("This action is not available in the demo.")} className="text-xs font-bold text-rose-600 mt-3 group-hover:text-rose-700">Learn how</button>
                 </div>
               </div>
             </>
@@ -102,7 +102,7 @@ export default function AppLauncher({ isOpen, onClose }: { isOpen: boolean, onCl
 
             <div className="grid grid-cols-2 gap-x-2 gap-y-1">
               {filteredApps.map((app) => (
-                <button 
+                <button onClick={() => alert("This action is not available in the demo.")} 
                   key={app.name}
                   className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors text-left group"
                 >
